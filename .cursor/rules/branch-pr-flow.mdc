@@ -1,0 +1,18 @@
+---
+description: Flux branche → une PR Ready en fin de chantier
+alwaysApply: true
+---
+
+# Flux branche → PR
+
+Adapté à Luthier. Always-on. Sans coller l’overlay BMad du pack.
+
+Quand Guillaume demande une branche ou une feature hors `main` :
+
+1. Proposer un nom ; créer la branche seulement s’il confirme ou l’a déjà demandé
+2. Rappeler en une phrase : travail local → **une** PR Ready en fin → CI `.github/workflows/pytest.yml` → merge si PR **et** `main` sont verts
+3. Pas de draft PR « pour lancer la CI tôt », sauf demande explicite
+4. Pas de push / PR / merge sans demande (`commits-on-request.mdc`)
+5. Ne pas inventer un check `ci-success` : Luthier n’en a pas. La CI actuelle est le workflow `pytest`
+
+Avant merge : suivre `merge-ready.mdc` (`git fetch`, pytest local, croiser GitHub `pytest`).

@@ -1,0 +1,46 @@
+---
+description: Clean Code Python — idéal Martin ; plafonds d’atelier ; revue du diff
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Clean Code — pack Python
+
+Les principes et les idéaux Martin sont dans le socle commun (`clean-code-principles.mdc`, `solid.mdc`, `comments.mdc`). Ici : l’atelier Python de Luthier.
+
+## Plafonds d’atelier (réglages projet, pas Martin)
+
+Cibles de revue sur le **diff**. Luthier n’a pas encore de porte pack ni `Scripts/quality/lint_touched.py`. Ne pas inventer cette porte.
+
+| Métrique | Plafond |
+|----------|---------|
+| Fonction logique | ~40 lignes utiles |
+| Fonction UI / colle | ~50 lignes utiles |
+| Paramètres (notre code) | 4 (`self` / `cls` exclus) |
+| Complexité cyclomatique | 10 (12 si UI / colle justifiée) |
+| Imbrication | 4 |
+| Fichier `.py` utile | ~400 lignes |
+
+200 lignes = cible de lecture, pas une porte. Ne pas attribuer 40 / 50 / 10 / 400 à Martin. L’IA n’assouplit pas. Ne pas revenir au régime Luthier 15 lignes / complexité < 5.
+
+Ne pas coller lizard C++. La future porte Python sera un script mince (`ast`) ; ruff `C901` pourra diagnostiquer, il ne remplacera pas la porte diff. Ni ruff ni la porte ne sont dans l’arbre aujourd’hui.
+
+## Boy Scout
+
+Uniquement la zone du ticket. Un fichier historique trop long, si le diff ne l’agrandit pas, n’est pas à « nettoyer tant qu’on y est ». Dette = chore séparée.
+
+Fichiers déjà plus longs que ~400, à ne pas découper tant que le diff ne les fait pas grossir :
+
+- `app/main_window.py` (~550)
+- `publish/prepare-release.py` (~584)
+- `tests/unit/test_preferences.py` (~489)
+
+## Croissance de module
+
+Cible : un `.py` touché ne doit pas grossir au-delà de ~400 lignes utiles. C’est un proxy de taille, pas un score SOLID.
+
+Revue (pas de linter d’acteurs) : si le module touché gagne une nouvelle raison de changer, extraire plutôt que gonfler. Juger les responsabilités.
+
+## Fin de tâche
+
+`.venv/bin/pytest` dans le venv. Ne pas inventer `Scripts/quality/run_quality_gate.sh`. Si pytest échoue : corriger le finding, pas un redesign hors ticket.

@@ -85,7 +85,9 @@ Luthier/
 │   ├── architecture.md            # Contributor architecture reference
 │   ├── project-context.md
 │   └── planning-artifacts/
-└── rules/                         # Dev rules (optional local)
+├── AGENTS.md                      # Agent instructions (French)
+├── .cursor/rules/                 # Versioned agent rules
+└── rules/                         # Local copies (gitignored)
     └── ...
 ```
 
@@ -202,25 +204,32 @@ When frozen, `sys._MEIPASS` is set. `templates_dir()` in `project_generator.py` 
 
 ### Python
 
-- No type annotations in function signatures beyond what already exists (project uses minimal annotations)
-- `Optional[X]` import from `typing` (Python 3.9 compat via cp310-abi3 wheel)
+- Public Python floor: **3.11**. Maintainer machine: **3.14**
+- Annotations are **minimal in the tree today**. Do not annotate the whole tree in a rules ticket. A **new diff** follows [`.cursor/rules/python-standards.mdc`](../.cursor/rules/python-standards.mdc): public functions get parameter and return annotations
+- Existing `Optional[X]` from `typing` may stay until a touched public signature is updated
 - All file I/O: `encoding="utf-8"` explicitly
 - No f-strings in QSS (already uses f-string in `build_stylesheet`; keep existing pattern)
 - `QStandardPaths` for all OS-specific paths (config, cache) — never hardcode `~/Library` etc.
 
-### Clean Code Rules (Rules/process-clean-code.md — MANDATORY)
+### Clean Code Rules (`.cursor/rules/process-clean-code.md` — MANDATORY)
 
 3-phase process for every code change:
 1. **DESIGN** — SRP, DRY/YAGNI/KISS/ETC, explicit names, dependencies
 2. **IMPLEMENTATION** — follow design; if limit exceeded → stop and extract
 3. **AUTO-REVIEW** — check all metrics; failure → back to phase 1
 
-Hard limits:
-- Function/method: **15 lines** (20 max for orchestration that only delegates)
-- Class: **200 lines**
-- Parameters: **3** (use dataclass if more)
-- Cyclomatic complexity: **< 5**
-- Indentation levels: **2**
+Workshop ceilings (same as `.cursor/rules/clean-code.mdc` and `CONTRIBUTING.md`). Project settings, not Martin quotations. Do not return to the former 15-line / 3-parameter / complexity < 5 / indent 2 / class 200 regime:
+
+| Metric | Ceiling |
+|--------|---------|
+| Logic function | ~40 useful lines |
+| UI / glue function | ~50 useful lines |
+| Parameters (our code) | 4 (`self` / `cls` excluded) |
+| Cyclomatic complexity | 10 (12 if UI / glue justified) |
+| Nesting | 4 |
+| Useful `.py` file | ~400 lines |
+
+200 lines is a reading target. Files already longer than ~400 (`app/main_window.py`, `publish/prepare-release.py`, `tests/unit/test_preferences.py`) stay unsplit unless the diff grows them.
 
 Priority when conflicts: **correctness > KISS/YAGNI > SOLID > premature DRY**
 
@@ -288,8 +297,8 @@ These were identified during brownfield analysis and represent the main refactor
 3. **Preferences auto-save** — `PreferencesPage` auto-saves on valid edit; Generate no longer writes `preferences.json` (Story 5.4)
 4. **`MainWindow` orchestration is wide** — handles generation, status, prefs, templates: borderline single responsibility
 5. **JUCE dir on Project tab** — exposed via `FolderField`; persisted on `ProjectSpec` / `.luthier.json` sidecar (write-only)
-6. **`_field_specs` and `_pref_specs` exceed 15 lines** — conscious deviation; acceptable as pure data (complexity 1)
-7. **`build_stylesheet()` exceeds 15 lines** — acceptable as pure data (QSS string); matches pre-existing pattern
+6. **`_field_specs` and `_pref_specs` are long data tables** — acceptable as pure data (complexity 1); current workshop ceilings, not the former 15-line regime
+7. **`build_stylesheet()` is a long QSS string** — acceptable as pure data; matches pre-existing pattern
 8. **No error boundary for template rendering** — `str.format` with a malformed template raises `KeyError`; not caught gracefully
 9. **`ProjectPage.config()` returns artefact values only** — naming is misleading; `config` sounds like "all settings" but is only the copy/artefact half
 

@@ -1,0 +1,28 @@
+---
+description: Principes Clean Code — idéaux Martin ; plafonds d’atelier dans le pack famille
+alwaysApply: true
+---
+
+# Clean Code — principes
+
+Les livres de Martin décrivent une école, pas une loi universelle. Les **idéaux** ci-dessous guident la revue. Les **plafonds CI** sont des réglages projet, dans le pack famille. Ne pas attribuer à Martin un chiffre de porte.
+
+## Idéaux (Martin, pas des plafonds CI)
+
+- Lire compte plus qu’écrire. Noms qui révèlent l’intention.
+- Fonctions petites. « Functions should hardly ever be 20 lines long. » Indentation d’une fonction : un ou deux niveaux. Ce n’est pas un maximum dur de 20, ni un régime 15 lignes.
+- Arguments : idéalement 0, 1 ou 2. Trois découragé. Plus de trois demande une vraie justification. Ce n’est pas un plafond « 3 » ou « 4 » dans le livre.
+- Une fonction fait une chose, jugée par le niveau d’abstraction sous son nom. **Ce n’est pas le SRP.**
+- Fichiers : typiquement ~200 lignes, plafond souhaitable 500, règle **non dure**. 200 lignes = cible de lecture.
+- Première version souvent trop longue : on nettoie sous tests, on n’exige pas la perfection au premier jet.
+
+## Atelier
+
+- Boy Scout **limité au diff du ticket**. Dette historique = chore séparée.
+- Dupliquer une fois est acceptable. DRY après duplication **confirmée**.
+- Priorité si les principes se heurtent : justesse et temps réel, puis KISS / YAGNI, puis SOLID, puis DRY.
+- L’IA n’autorise pas d’assouplir un plafond de porte. Ne pas revenir au régime 15 lignes / complexité < 5.
+
+Les chiffres 40 / 50 / 4 paramètres / complexité 10–12 / imbrication 4 / fichier ~400, s’ils s’appliquent, sont dans le pack famille (C++, Python, mobile et website) — ce ne sont pas des citations de Martin.
+
+Luthier applique les plafonds Python dans `clean-code.mdc` et `process-clean-code.md`.

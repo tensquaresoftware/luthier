@@ -107,19 +107,22 @@ Cross-platform CMake validation (`cmake -B build` on generated projects) is cove
 
 ## Code style and contribution norms
 
-Luthier follows a mandatory **3-phase process** (Design → Implementation → Auto-review) with hard metric limits (NFR1):
+Luthier follows a mandatory **3-phase process** (Design → Implementation → Auto-review) with workshop ceilings. These are project settings, not Martin quotations. Do not return to the former 15-line / 3-parameter / complexity < 5 / indent 2 / class 200 regime.
 
-| Metric | Limit |
-|--------|-------|
-| Function/method | ≤ 15 lines (20 max for pure orchestration) |
-| Class | ≤ 200 lines |
-| Parameters | ≤ 3 (use a dataclass if more) |
-| Cyclomatic complexity | < 5 |
-| Indentation levels | ≤ 2 |
+| Metric | Ceiling |
+|--------|---------|
+| Logic function | ~40 useful lines |
+| UI / glue function | ~50 useful lines |
+| Parameters (our code) | 4 (`self` / `cls` excluded) |
+| Cyclomatic complexity | 10 (12 if UI / glue justified) |
+| Nesting | 4 |
+| Useful `.py` file | ~400 lines |
 
-Principles: KISS, YAGNI, ETC, DRY/WET, CQS, Boy Scout. Priority when conflicts arise: **correctness > KISS/YAGNI > SOLID > premature DRY**.
+200 lines is a reading target. Files already longer than ~400 (`app/main_window.py`, `publish/prepare-release.py`, `tests/unit/test_preferences.py`) stay unsplit unless the diff grows them.
 
-If `rules/process-clean-code.md` is present in your checkout, follow it for the full process. Comments document **non-obvious why** only — never restate what the code does.
+Principles: KISS, YAGNI, ETC, DRY/WET, CQS, Boy Scout (ticket diff only). Priority when conflicts arise: **correctness > KISS/YAGNI > SOLID > premature DRY**.
+
+Follow [`.cursor/rules/process-clean-code.md`](.cursor/rules/process-clean-code.md) and [`.cursor/rules/clean-code.mdc`](.cursor/rules/clean-code.mdc). Comments document **non-obvious why** only — never restate what the code does.
 
 ### Language conventions
 
@@ -144,7 +147,8 @@ If `rules/process-clean-code.md` is present in your checkout, follow it for the 
 | `resources/` | lowercase | Logos and static assets (`icons/` for app icon files) |
 | `build/` | lowercase | `luthier.spec`, PyInstaller workpath |
 | `dist/` | lowercase | PyInstaller output (`Luthier.app`, `Luthier/` onedir) |
-| `rules/` | lowercase | Local dev rules (gitignored) |
+| `.cursor/rules/` | lowercase | Versioned agent rules |
+| `rules/` | lowercase | Local copies (gitignored); not the source of truth |
 | `app/`, `core/` | lowercase | Python packages |
 
 Do not use a separate `Docs/` folder — keep documentation assets in lowercase `docs/` to avoid case collisions on macOS.

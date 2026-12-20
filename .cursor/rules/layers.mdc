@@ -1,0 +1,48 @@
+---
+description: Couches Python — UI → logique ; logique ↛ UI ; exception Qt Luthier QStandardPaths
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Couches Python
+
+## Sens des dépendances
+
+AD-8 : **`core/` n’importe jamais `app/`.**
+
+- UI / `app/` → logique / `core/` : autorisé
+- logique → UI : **interdit**
+- `app/` n’importe pas `templates/` directement ; la génération passe par `core/`
+- Pas de dépendance circulaire
+
+La logique reste testable sans display. L’UI orchestre et affiche. Le métier ne vit pas dans un widget.
+
+`main.py` câble l’UI. `publish/` et `scripts/` ne sont pas la logique `core/`.
+
+## Qt dans la logique
+
+**Interdit par défaut** : `PySide6`, `PyQt5`, `PyQt6`, `PySide2`, et tout widget.
+
+Exception seulement si **toutes** ces conditions tiennent :
+
+1. elle est documentée dans le dépôt produit (README ou note d’architecture) **et**, plus tard, listée dans `quality-gate.json` → `qt_allow_files`
+2. l’import reste sans widgets (`QtWidgets`, `QWidget`, sous-classes de widgets)
+3. la logique n’importe toujours pas `app/`
+
+## Exception Qt Luthier
+
+Exception **produit**, pas le défaut pack. `core/` peut importer **`QStandardPaths` seulement**, depuis `PySide6.QtCore`. Pas de widgets. Pas d’import `app/`.
+
+Fichiers concernés aujourd’hui :
+
+- `core/preferences.py`
+- `core/app_state.py`
+- `core/templates_store.py`
+
+Aucun `QWidget` dans `core/`. `docs/dev/architecture.md` documente déjà AD-8 et cet usage de `QStandardPaths`.
+
+`qt_allow_files` viendra avec la porte. Ne pas inventer `quality-gate.json` tant que la porte n’existe pas.
+
+## Porte
+
+Pas encore de `Scripts/quality/check_logic_imports.py` ni de `quality-gate.json`. En revue : un fichier `core/` ne doit pas importer `app/`, ni un widget Qt, ni Qt hors des trois fichiers ci-dessus. Ne pas inventer la porte.

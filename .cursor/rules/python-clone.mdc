@@ -1,0 +1,29 @@
+---
+description: Clone Python — venv, lock, .python-version, pas de chemin machine
+globs: "{pyproject.toml,requirements*.txt,requirements*.lock,requirements*.in,.python-version,uv.lock,poetry.lock,.gitignore}"
+alwaysApply: false
+---
+
+# Clone Python
+
+## Cible pack
+
+- `.venv/` hors Git
+- `.python-version` versionné : version **mainteneur** au moment de l’écriture du lock
+- Plancher public : `requires-python` dans `pyproject.toml` (pack : `>=3.11`)
+- CI : plancher **et** version mainteneur. Une CI plancher seule ne voit pas la machine de Guillaume
+- Lock : un `requirements` en `>=` **sans** lock n’est pas un clone reproductible. Le scaffold locke (`requirements.lock` avec versions exactes)
+- Après un bump d’outil : régénérer le lock, le committer avec le changement de contrainte
+- Premier clone : le README dit prérequis Python, création du venv, install **depuis le lock**, tests, portes. Un inconnu doit pouvoir installer et tester sans le disque du mainteneur
+- Pas de chemin machine dans un fichier versionné. Pas de secret dans Git
+
+## État réel Luthier
+
+- `.venv/` est hors Git
+- Plancher public : Python 3.11 (`README.md`, CI). Machine mainteneur : 3.14
+- `requirements.txt` / `requirements-dev.txt` sont encore en `>=`
+- Pas de `requirements.lock`, pas de `.python-version`, pas de `pyproject.toml`
+- CI actuelle : `.github/workflows/pytest.yml`, Python 3.11 seulement
+- L’install documentée est `pip install -r requirements-dev.txt`
+
+Écrire ici la règle pack comme **cible**. Ne pas créer le lock, `.python-version`, ni `pyproject.toml` tant que le lot portes n’est pas demandé. Les chemins machine encore présents dans docs QA, tests et `_bmad-output` restent hors des règles.

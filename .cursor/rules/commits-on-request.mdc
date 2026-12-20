@@ -1,0 +1,14 @@
+---
+description: Commits, push, PR et merge seulement sur demande explicite
+alwaysApply: true
+---
+
+# Git — seulement sur demande
+
+- **Commit** uniquement si Guillaume le demande dans ce chat. Jamais de commit « tant qu’on y est ».
+- **Push**, création de PR, merge : même règle.
+- Pas de `push --force` vers `main` / `master`. Pas de `--no-verify` sauf demande explicite.
+- Messages de commit en **anglais**, style du dépôt s’il existe déjà.
+- Ne pas modifier `git config`.
+
+Si une préparation de commit est demandée : suivre le protocole Git du dépôt (status, diff, log, puis commit). Ne pas inventer de fichiers secrets dans le commit.

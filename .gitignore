@@ -8,7 +8,12 @@ dist/
 
 # Local workspace (notes, screenshots, personal files)
 _local/
-rules/
+/rules/
+
+# Cursor — ignore local IDE state; version agent rules
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
 
 # AI tooling (not part of the product)
 .agents/

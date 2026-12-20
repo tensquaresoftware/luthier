@@ -1,0 +1,34 @@
+---
+description: Commentaires — esprit Martin, exceptions réalistes ; revue du diff
+alwaysApply: false
+globs: "**/*.{h,hpp,hh,cpp,cc,cxx,c,py,ts,tsx,js,jsx,mjs,cjs,astro,css,cmake}"
+---
+
+# Commentaires
+
+Martin : les commentaires sont au mieux un mal nécessaire. « Because they lie. Not always, and not intentionally, but too often. » Ce n’est **pas** une interdiction totale. Le titre « Comments Lie » n’est pas dans le livre.
+
+## Préférer le code
+
+- Un nom clair, une extraction, une variable explicative, plutôt qu’un commentaire qui raconte le *quoi*.
+- Ne pas commenter pour compenser un code obscur : nettoyer d’abord.
+- Supprimer le code commenté. L’historique Git suffit.
+
+## Exceptions autorisées
+
+- licence / copyright
+- intention (*pourquoi*), contrainte externe, argument ou retour d’une API qu’on ne peut pas changer
+- avertissement de conséquence
+- `TODO` / `FIXME` honnête (idéalement daté)
+- contrat public (en-tête d’API)
+- exception datée de sûreté (temps réel, `NOLINT` motivé)
+
+## Application aujourd’hui
+
+Cette règle s’applique en revue, sur le **diff** du ticket.
+
+Luthier n’a pas encore de porte pack, ni `Scripts/quality/`, ni lint commentaires en CI. La CI actuelle est `.github/workflows/pytest.yml`. Ne pas inventer une porte ni un check `ci-success`.
+
+Faux positifs possibles : corriger le commentaire ou dater l’exception, sans viser « zéro faux positif ». Pas de Boy Scout d’arbre hors diff.
+
+Les commentaires de code restent en **anglais** (`repo-language.mdc`).

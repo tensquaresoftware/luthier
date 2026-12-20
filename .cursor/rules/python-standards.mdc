@@ -1,0 +1,50 @@
+---
+description: Standards Python — nommage, imports, anglais dans le code, annotations
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Standards Python
+
+## Langue
+
+Anglais uniquement dans les sources : noms et commentaires (`repo-language.mdc`).
+
+## Nommage
+
+- Modules / fonctions / variables : `snake_case`
+- Classes : `PascalCase`
+- Constantes : `UPPER_SNAKE`
+- Pas de magie numérique : constante nommée
+- Fichiers : `snake_case.py`
+- Ne pas renommer l’arbre produit existant (`app/`, `core/`, `templates/`, `scripts/`) dans un ticket
+
+## Imports
+
+1. Bibliothèque standard
+2. Third-party
+3. Paquets du projet
+
+Ligne vide entre groupes. Pas de `from module import *`. Pas de chemin machine. Pas d’import relatif qui remonte hors du paquet (`from ...`).
+
+## Annotations et types
+
+Cible pack : fonctions publiques annotées ; pyright dès le jour 0.
+
+État réel aujourd’hui : annotations minimales dans l’arbre ; pas de pyright ; pas de `pyproject.toml`. **Ne pas annoter tout l’arbre dans un ticket de règle.** Le **diff neuf** suit cette règle : paramètres et retour des fonctions publiques annotés. Ne pas exiger un remodelage d’annotations de tout l’arbre.
+
+Plancher public : Python 3.11. Machine mainteneur : 3.14.
+
+`from __future__ import annotations` seulement si le plancher 3.11 l’exige pour une syntaxe déjà choisie ; ne pas s’en servir pour reporter le typage.
+
+pyright viendra avec le lot portes. Ne pas l’inventer ici.
+
+## I/O et encodage
+
+Fichiers texte : `encoding="utf-8"`. `pathlib.Path` plutôt que des chemins concaténés.
+
+## Format
+
+Cible pack : `ruff format`, longueur de ligne dans `pyproject.toml`.
+
+État réel : pas de ruff, pas de `pyproject.toml`. Suivre le style déjà présent dans le fichier touché. Ne pas introduire ruff tant que le lot portes n’est pas demandé.
