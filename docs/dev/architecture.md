@@ -171,13 +171,13 @@ Strategy (AD-6):
 | Unit | `tests/unit/` | Public `core/` APIs; a few tests import `app/` field-spec helpers; no GUI |
 | Integration | `tests/integration/` | Full `ProjectSpec → generate → sidecar fidelity` with `tmp_path`; no app reload/Open path |
 
-- **319 tests** collected (3 skipped when frozen bundle or host-specific CMake unavailable); scaffold-only semantics — sidecar read via `ProjectSpec.from_dict()` asserts write-only generation fidelity, not app reload.
+- **331 tests** collected (3 skipped when frozen bundle or host-specific CMake unavailable); scaffold-only semantics — sidecar read via `ProjectSpec.from_dict()` asserts write-only generation fidelity, not app reload.
 - `tests/integration/test_frozen_bundle.py` — validates PyInstaller output when `dist/` exists on the current host; skipped when no bundle is present.
 - `tests/integration/test_cmake_cross_platform.py` — CMake configure validation on generated projects; Windows and Linux configure tests run only on matching hosts (validated 2026-06-26).
 - Legacy `tests/test_story_*.py` unittest modules remain collected.
-- Dev dependency: `pytest>=8.0` in `requirements-dev.txt`.
+- Dev install: `python -m pip install -r requirements.lock`.
 
-Run: `.venv/bin/pytest`
+Run: `bash scripts/quality/run_quality_gate.sh` or `.venv/bin/python -m pytest`. End of task: quality gate.
 
 ## Product reference
 

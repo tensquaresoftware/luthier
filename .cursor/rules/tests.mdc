@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## État actuel
 
-pytest : `tests/unit/`, `tests/integration/`, `pyproject.toml` / `pytest.ini` (`pythonpath = .`). CI : `.github/workflows/build-and-test.yml` (quality-gate, puis ruff / pyright / pytest sur trois OS × 3.11 et 3.14, `ci-success`).
+pytest : `tests/unit/`, `tests/integration/`, `pyproject.toml` (`pythonpath = .`). CI : `.github/workflows/build-and-test.yml` (quality-gate, puis ruff / pyright / pytest sur trois OS × 3.11 et 3.14, `ci-success`).
 
 ## Périmètre
 

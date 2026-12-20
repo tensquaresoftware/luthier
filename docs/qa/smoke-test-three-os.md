@@ -36,7 +36,7 @@
 | **Commit / tag tested** | _tag or commit SHA_ |
 | **Smoke test end date** | _YYYY-MM-DD_ |
 | **Luthier build source** | GitHub Release — artefacts from tag tested (`.github/workflows/release.yml`) |
-| **GitHub CI** (pytest 3 OS) | ☐ green on tested commit ☐ not verified |
+| **GitHub CI** (`ci-success` / Build and Test; 3 OS; 3.11 and 3.14) | ☐ green on tested commit ☐ not verified |
 | **DAW used** | ☐ Ableton Live ☐ JUCE AudioPluginHost ☐ both |
 | **Cursor / VS Code** | Version: _…_ |
 | **Dev machine** | _model / OS version_ |

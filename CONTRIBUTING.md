@@ -101,7 +101,7 @@ PyInstaller 6+ uses an onedir layout on Windows and Linux (`_internal/` subdirec
 - **`tests/integration/`** — round-trip generation with pytest's `tmp_path` fixture.
 - **`tests/integration/test_frozen_bundle.py`** — validates the PyInstaller bundle when `dist/` exists; **skipped automatically** when no bundle is present. Do not be alarmed by these skips during normal development.
 - Legacy `tests/test_story_*.py` unittest modules are still collected by pytest — no need to run them separately.
-- Configuration: `pyproject.toml` (`[tool.pytest.ini_options]`) and `pytest.ini` set `testpaths = tests` and `pythonpath = .`.
+- Configuration: `pyproject.toml` (`[tool.pytest.ini_options]`) is the only pytest config; it sets `testpaths = tests`, `pythonpath = .`, and `python_files = test_*.py`.
 - End-of-task gate: `bash scripts/quality/run_quality_gate.sh` (ruff check/format, pyright standard, pytest, comment / layer / machine-path gates).
 
 Cross-platform CMake validation (`cmake -B build` on generated projects) is covered by `tests/integration/test_cmake_cross_platform.py` — Windows x64 and Linux x86_64 configure tests run on matching hosts only (`@pytest.mark.skipif` by platform). Validated on all three OS families (2026-06-26). See [docs/dev/architecture.md](docs/dev/architecture.md#testing).
