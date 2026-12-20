@@ -25,7 +25,7 @@ This guide covered the blocking issues under rc2/rc3 on Windows:
 | **Visual Studio** | **2026** — *Desktop development with C++* workload |
 | **CMake** | **4.2+** (`cmake --version`) — required for the `windows-debug` preset |
 | **Cursor / VS Code** | **CMake Tools** + **C/C++** extensions |
-| **JUCE** | Full checkout (e.g. `C:/Users/Guillaume/Dev/SDKs/JUCE`) |
+| **JUCE** | Full checkout (e.g. `C:/Users/Guillaume/Dev/SDKs/JUCE-8`) |
 | **Luthier rc4** | Zip `Luthier-1.0.0-rc4-windows.zip` from [GitHub Releases](https://github.com/tensquaresoftware/luthier/releases) |
 | **Master prefs** | `luthier-smoke-prefs.json` (Phase P of the full smoke test) |
 | **DAW or AudioPluginHost** | To load the VST3 |

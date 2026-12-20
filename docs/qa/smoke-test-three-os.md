@@ -101,7 +101,7 @@ The **release CD** (`.github/workflows/release.yml`) builds and publishes PyInst
 
 | Role | macOS | Windows | Linux |
 | --- | --- | --- | --- |
-| **JUCE** | `/Volumes/Guillaume/Dev/SDKs/JUCE` | `C:/Users/Guillaume/Dev/SDKs/JUCE` | `/home/guillaume/Dev/SDKs/JUCE` |
+| **JUCE** | `/Volumes/Guillaume/Dev/SDKs/JUCE-8` | `C:/Users/Guillaume/Dev/SDKs/JUCE-8` | `/home/guillaume/Dev/SDKs/JUCE-8` |
 | **Root artefacts** (if centralized copy) | `/Users/Guillaume/Library/CloudStorage/Dropbox/Dev/Artefacts/` | `C:/Users/Guillaume/Dropbox/Dev/Artefacts` | `/home/guillaume/Dropbox/Dev/Artefacts` |
 | **Luthier config** | `~/Library/Preferences/Luthier/` | `%LOCALAPPDATA%\Luthier\` | `~/.config/Luthier/` |
 | **System VST3** | `~/Library/Audio/Plug-Ins/VST3/` | `C:/Program Files/Common Files/VST3/` | `~/.vst3/` |
@@ -530,7 +530,7 @@ Validates that the **JUCE project** travels via Git and builds on each OS **with
 > 1. Open the cloned folder in Cursor (or editor).
 > 2. Open `.luthier.json` at project root.
 > 3. Locate the **`juceDirLinux`** key (or equivalent Linux workspace key per sidecar schema).
-> 4. Replace the value with the **local JUCE path on this machine** (e.g. `/home/guillaume/Dev/SDKs/JUCE`).
+> 4. Replace the value with the **local JUCE path on this machine** (e.g. `/home/guillaume/Dev/SDKs/JUCE-8`).
 > 5. Save — **do not** use Luthier to reopen the project.
 > 6. Continue with **D-303**: preset `linux-debug` → build.
 >

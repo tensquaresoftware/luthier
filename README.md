@@ -79,7 +79,7 @@ Luthier is developed in my free time, alongside a day job as an instructional de
 
 If you find Luthier useful, sponsoring on [GitHub Sponsors](https://github.com/sponsors/tensquaresoftware) is the most direct way to help cover tooling costs and keep development going. Every contribution, no matter the size, is genuinely appreciated.
 
-Also see **[Matrix-Control](https://github.com/tensquaresoftware/matrix-control)** — a cross-platform SysEx MIDI editor for the Oberheim Matrix-1000 (JUCE 8 plugin) from the same author.
+Also see **[Matrix-Control](https://github.com/tensquaresoftware/matrix-control)** — a cross-platform SysEx MIDI editor for the Oberheim Matrix-1000 (JUCE 9 plugin) from the same author.
 
 ## License
 

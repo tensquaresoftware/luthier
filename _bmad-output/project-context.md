@@ -311,7 +311,7 @@ From user requirements stated at project init:
 
 | Resource | Path |
 |----------|------|
-| Prototype generator (reference only, do not modify) | `/Volumes/Guillaume/Dev/SDKs/JUCE/Tools/Juce-Project-Generator/` |
+| Prototype generator (reference only, do not modify) | `/Volumes/Guillaume/Dev/SDKs/JUCE-8/Tools/Juce-Project-Generator/` |
 | Projucer sources (UX/feature inspiration) | `/Applications/JUCE/extras/Projucer/` |
 | JUCE installation | `/Applications/JUCE/` |
 | GitHub repo | `https://github.com/tensquaresoftware/luthier` |

@@ -87,15 +87,15 @@ def test_juce_dir_written_to_sidecar(tmp_path):
 def test_generated_cmake_uses_per_os_juce_workspace(tmp_path):
     spec = make_spec(
         tmp_path,
-        juce_dir_windows="C:/Users/Guillaume/Dev/SDKs/JUCE",
-        juce_dir_macos="/Volumes/Guillaume/Dev/SDKs/JUCE",
-        juce_dir_linux="/home/guillaume/Dev/SDKs/JUCE",
+        juce_dir_windows="C:/Users/Guillaume/Dev/SDKs/JUCE-8",
+        juce_dir_macos="/Volumes/Guillaume/Dev/SDKs/JUCE-8",
+        juce_dir_linux="/home/guillaume/Dev/SDKs/JUCE-8",
     )
     project_dir, _ = generate_project(tmp_path, spec=spec)
     cmake = (project_dir / "CMakeLists.txt").read_text(encoding="utf-8")
-    assert 'set(JUCE_DIR_WINDOWS "C:/Users/Guillaume/Dev/SDKs/JUCE")' in cmake
-    assert 'set(JUCE_DIR_MACOS   "/Volumes/Guillaume/Dev/SDKs/JUCE")' in cmake
-    assert 'set(JUCE_DIR_LINUX   "/home/guillaume/Dev/SDKs/JUCE")' in cmake
+    assert 'set(JUCE_DIR_WINDOWS "C:/Users/Guillaume/Dev/SDKs/JUCE-8")' in cmake
+    assert 'set(JUCE_DIR_MACOS   "/Volumes/Guillaume/Dev/SDKs/JUCE-8")' in cmake
+    assert 'set(JUCE_DIR_LINUX   "/home/guillaume/Dev/SDKs/JUCE-8")' in cmake
     assert 'set(JUCE_DIR "/Volumes' not in cmake
 
 
