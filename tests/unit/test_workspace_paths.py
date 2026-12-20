@@ -225,8 +225,12 @@ def test_round_trip_six_workspace_keys_in_sidecar(tmp_path):
     project_dir, _ = generate_project(tmp_path, spec=spec)
     data = json.loads((project_dir / ".luthier.json").read_text(encoding="utf-8"))
     for key in (
-        "destinationDirWindows", "destinationDirMacos", "destinationDirLinux",
-        "juceDirWindows", "juceDirMacos", "juceDirLinux",
+        "destinationDirWindows",
+        "destinationDirMacos",
+        "destinationDirLinux",
+        "juceDirWindows",
+        "juceDirMacos",
+        "juceDirLinux",
     ):
         assert data[key] == spec.to_dict()[key]
 
@@ -240,17 +244,23 @@ def test_factory_defaults_sets_host_destination_only(monkeypatch):
     host_dest = _host_dest_key()
     assert defaults[host_dest] == "/mock/Desktop"
     for key in (
-        "destinationDirWindows", "destinationDirMacos", "destinationDirLinux",
-        "juceDirWindows", "juceDirMacos", "juceDirLinux",
+        "destinationDirWindows",
+        "destinationDirMacos",
+        "destinationDirLinux",
+        "juceDirWindows",
+        "juceDirMacos",
+        "juceDirLinux",
     ):
         if key != host_dest:
             assert defaults[key] == ""
 
 
 def test_normalize_path_dict_values_normalizes_slashes():
-    out = normalize_path_dict_values({
-        "artefactsDirWindows": r"C:\team\out",
-        _host_dest_key(): r"C:\projects",
-    })
+    out = normalize_path_dict_values(
+        {
+            "artefactsDirWindows": r"C:\team\out",
+            _host_dest_key(): r"C:\projects",
+        }
+    )
     assert out["artefactsDirWindows"] == "C:/team/out"
     assert out[_host_dest_key()] == "C:/projects"

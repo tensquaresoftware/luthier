@@ -22,9 +22,9 @@ _EDITOR_POINT_SIZE = 12
 
 def _make_editor() -> QPlainTextEdit:
     editor = QPlainTextEdit()
-    editor.setLineWrapMode(QPlainTextEdit.NoWrap)
+    editor.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
     font = QFont("Menlo")
-    font.setStyleHint(QFont.Monospace)
+    font.setStyleHint(QFont.StyleHint.Monospace)
     font.setPointSize(_EDITOR_POINT_SIZE)
     editor.setFont(font)
     return editor
@@ -136,7 +136,9 @@ class TemplatesPage(QWidget):
         dialog = QFileDialog(self, "Load template file", "")
         dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
         dialog.setNameFilter("Git ignore (*.gitignore);;All files (*)")
-        dialog.setOption(QFileDialog.Option.ShowHidden, True)
+        show_hidden = getattr(QFileDialog.Option, "ShowHidden", None)
+        if show_hidden is not None:
+            dialog.setOption(show_hidden, True)
         dialog.setOption(QFileDialog.Option.DontUseNativeDialog, True)
         if not dialog.exec():
             return ""

@@ -71,18 +71,22 @@ class WorkspaceSection(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(8)
-        layout.addWidget(self._build_path_tree(
-            make_field_label("Destination folder *"),
-            workspace_destination_specs(defaults),
-            folder_start_resolver,
-            "Choose destination folder",
-        ))
-        layout.addWidget(self._build_path_tree(
-            make_field_label("JUCE directory"),
-            workspace_juce_specs(defaults),
-            folder_start_resolver,
-            "Choose JUCE directory",
-        ))
+        layout.addWidget(
+            self._build_path_tree(
+                make_field_label("Destination folder *"),
+                workspace_destination_specs(defaults),
+                folder_start_resolver,
+                "Choose destination folder",
+            )
+        )
+        layout.addWidget(
+            self._build_path_tree(
+                make_field_label("JUCE directory"),
+                workspace_juce_specs(defaults),
+                folder_start_resolver,
+                "Choose JUCE directory",
+            )
+        )
 
     def _build_path_tree(
         self,

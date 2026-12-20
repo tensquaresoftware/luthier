@@ -17,4 +17,6 @@ def qapp():
 def test_announce_error_status_does_not_raise(qapp):
     host = QWidget()
     capsule = StatusCapsule(host)
-    _announce_status(capsule, "Preferences file was corrupt and has been reset to defaults.", ok=False)
+    _announce_status(
+        capsule, "Preferences file was corrupt and has been reset to defaults.", ok=False
+    )

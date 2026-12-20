@@ -55,13 +55,15 @@ def test_preferences_file_unchanged_after_simulated_generate_workflow(tmp_path):
     project_dest = tmp_path / "project-dest"
     project_dest.mkdir()
     host_dest = host_workspace_field_key("destination")
-    spec = ProjectSpec.from_dict({
-        **prefs.seed_dict(),
-        "projectName": "TestPlugin",
-        "projectDisplayName": "Test Plugin",
-        "projectVersion": "1.0.0",
-        host_dest: str(project_dest),
-    })
+    spec = ProjectSpec.from_dict(
+        {
+            **prefs.seed_dict(),
+            "projectName": "TestPlugin",
+            "projectDisplayName": "Test Plugin",
+            "projectVersion": "1.0.0",
+            host_dest: str(project_dest),
+        }
+    )
 
     loaded = Preferences(prefs_path)
     loaded.load()

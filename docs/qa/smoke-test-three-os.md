@@ -56,7 +56,7 @@
 
 ## What CI already covers (do not retest here)
 
-CI (`.github/workflows/pytest.yml`) runs **pytest on Ubuntu, Windows, and macOS** on every push/PR. You do **not** need to manually replay logic covered by automated tests (Generate guards, dirty guard, preferences, file generation, etc.) **unless** you want double validation before release.
+CI (`.github/workflows/build-and-test.yml`) runs the quality gate, then **ruff, pyright, and pytest on Ubuntu, Windows, and macOS** for Python 3.11 and 3.14 on every push/PR. You do **not** need to manually replay logic covered by automated tests (Generate guards, dirty guard, preferences, file generation, etc.) **unless** you want double validation before release.
 
 The **release CD** (`.github/workflows/release.yml`) builds and publishes PyInstaller bundles on each semver tag. You do **not** need to build locally for this smoke test.
 
@@ -101,8 +101,8 @@ The **release CD** (`.github/workflows/release.yml`) builds and publishes PyInst
 
 | Role | macOS | Windows | Linux |
 | --- | --- | --- | --- |
-| **JUCE** | `/Volumes/Guillaume/Dev/SDKs/JUCE-8` | `C:/Users/Guillaume/Dev/SDKs/JUCE-8` | `/home/guillaume/Dev/SDKs/JUCE-8` |
-| **Root artefacts** (if centralized copy) | `/Users/Guillaume/Library/CloudStorage/Dropbox/Dev/Artefacts/` | `C:/Users/Guillaume/Dropbox/Dev/Artefacts` | `/home/guillaume/Dropbox/Dev/Artefacts` |
+| **JUCE** | `/opt/sdks/JUCE-8` | `C:/sdks/JUCE-8` | `/home/you/Dev/SDKs/JUCE-8` |
+| **Root artefacts** (if centralized copy) | `~/Library/CloudStorage/cloud-sync/Dev/Artefacts/` | `C:/Example/cloud-sync/Dev/Artefacts` | `/home/you/cloud-sync/Dev/Artefacts` |
 | **Luthier config** | `~/Library/Preferences/Luthier/` | `%LOCALAPPDATA%\Luthier\` | `~/.config/Luthier/` |
 | **System VST3** | `~/Library/Audio/Plug-Ins/VST3/` | `C:/Program Files/Common Files/VST3/` | `~/.vst3/` |
 | **System AU** (macOS) | `~/Library/Audio/Plug-Ins/Components/` | — | — |
@@ -138,7 +138,7 @@ This smoke test validates **CD-published artefacts** on semver tag — not a loc
 
 **Mandatory order:** **P-A** (macOS) → **Export** → **P-B** (Windows) → **Export** → **P-C** (Linux) → **master Export** → Phases **A / B / C** (Project).
 
-**Target file:** `luthier-smoke-prefs.json` (Dropbox, USB, etc.) — note path in session sheet.
+**Target file:** `luthier-smoke-prefs.json` (cloud sync, USB, etc.) — note path in session sheet.
 
 **Workspace rule:** on each OS, fill in **host** rows only (destination + JUCE via **Choose…** when available). Other OS paths arrive via **Import** from previous steps.
 
@@ -277,7 +277,7 @@ This smoke test validates **CD-published artefacts** on semver tag — not a loc
 | A-301 | **Create New Project** | Blank form, defaults from Preferences; status message visible above action buttons (e.g. *New project — defaults from Preferences.*) | ☐ | ☐ | |
 | A-302 | **Project name** = `SmokeTest`; formats inherited from Preferences (VST3 + AU + Standalone if configured in P-A) | Formats checked without UI conflict | ☐ | ☐ | |
 | A-303 | **Artefacts**: options and paths already set in Phase P — verify **macOS** consistency | Valid fields | ☐ | ☐ | |
-| A-304 | **Generate Project** | Success; message with path using **`/`** (forward slashes) | ☐ | ☐ | Note absolute path: '/Users/Guillaume/Desktop/été 2026/SmokeTest' |
+| A-304 | **Generate Project** | Success; message with path using **`/`** (forward slashes) | ☐ | ☐ | Note absolute path: '~/Desktop/été 2026/SmokeTest' |
 | A-305 | Open generated folder in Finder | Present: `CMakeLists.txt`, `CMakeUserPresets.json`, `Source/`, `.luthier.json`, `.gitignore`, `README.md`, `.vscode/`, `.cursorrules` | ☐ | ☐ | |
 | A-306 | Open `.luthier.json` | Workspace paths present; **no** `accentColor` key | ☐ | ☐ | |
 
@@ -360,7 +360,7 @@ This smoke test validates **CD-published artefacts** on semver tag — not a loc
 | B-301 | **Create New Project** | Blank form; status message visible above action buttons (e.g. *New project — defaults from Preferences.*) | ☐ | ☐ | |
 | B-302 | **Project name** = `SmokeTest`; formats inherited from Preferences | OK | ☐ | ☐ | |
 | B-303 | **Artefacts**: verify consistency from Phase P | OK | ☐ | ☐ | |
-| B-304 | **Generate Project** | Success; paths displayed with **`/`** (not `\`) | ☐ | ☐ | Path: C:/Users/Guillaume/Desktop |
+| B-304 | **Generate Project** | Success; paths displayed with **`/`** (not `\`) | ☐ | ☐ | Path: C:/Example/Desktop |
 | B-305 | Folder contents | Required files present (see A-305) | ☐ | ☐ | |
 | B-306 | `.luthier.json` | Workspace OK; **no** `accentColor` | ☐ | ☐ | |
 

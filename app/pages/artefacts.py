@@ -24,14 +24,31 @@ _COPY_FLAGS = [
 ]
 
 
+def _pref_text(prefs: Preferences, key: str) -> str:
+    value = prefs.get(key)
+    return "" if value is None else str(value)
+
+
 def _artefact_specs(prefs: Preferences) -> list[FieldSpec]:
     return [
-        FieldSpec("artefactsDirWindows", "Windows",
-                  validation.validate_optional_path, default=prefs.get("artefactsDirWindows")),
-        FieldSpec("artefactsDirMacos", "macOS",
-                  validation.validate_optional_path, default=prefs.get("artefactsDirMacos")),
-        FieldSpec("artefactsDirLinux", "Linux",
-                  validation.validate_optional_path, default=prefs.get("artefactsDirLinux")),
+        FieldSpec(
+            "artefactsDirWindows",
+            "Windows",
+            validation.validate_optional_path,
+            default=_pref_text(prefs, "artefactsDirWindows"),
+        ),
+        FieldSpec(
+            "artefactsDirMacos",
+            "macOS",
+            validation.validate_optional_path,
+            default=_pref_text(prefs, "artefactsDirMacos"),
+        ),
+        FieldSpec(
+            "artefactsDirLinux",
+            "Linux",
+            validation.validate_optional_path,
+            default=_pref_text(prefs, "artefactsDirLinux"),
+        ),
     ]
 
 
@@ -57,7 +74,7 @@ class ArtefactsSection(QWidget):
         return dict(self._path_fields)
 
     def values(self) -> dict:
-        values = {key: field.value() for key, field in self._path_fields.items()}
+        values: dict[str, object] = {key: field.value() for key, field in self._path_fields.items()}
         values.update({key: box.isChecked() for key, box in self._checks.items()})
         return values
 
@@ -94,7 +111,9 @@ class ArtefactsSection(QWidget):
         layout.addWidget(self._make_check("copyToSystemFolders", _COPY_FLAGS[0][1]))
         layout.addWidget(self._build_paths_tree(folder_start_resolver))
 
-    def _build_paths_tree(self, folder_start_resolver: Callable[[str], str] | None) -> OsPathTreeGroup:
+    def _build_paths_tree(
+        self, folder_start_resolver: Callable[[str], str] | None
+    ) -> OsPathTreeGroup:
         anchor = self._make_check("copyToArtefactsDir", _COPY_FLAGS[1][1])
         host_key = host_artefact_field_key()
         fields = []

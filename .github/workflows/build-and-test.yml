@@ -1,0 +1,125 @@
+# Luthier CI — quality gate, then ruff / pyright / pytest on 3 OS × floor + maintainer.
+# macos-latest = Apple Silicon runner (ARM64); aligns with ARM64-only Luthier.app distribution.
+# ci-success: Matrix-Control pattern (always() + explicit failure).
+
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_FLOOR: "3.11"
+  PYTHON_MAINTAINER: "3.14"
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  quality-gate:
+    name: quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up maintainer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_MAINTAINER }}
+
+      - name: Install Qt runtime dependencies (Linux)
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3
+
+      - name: Create venv, install lock, run quality gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.lock
+          chmod +x scripts/quality/run_quality_gate.sh
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1 || true
+            bash scripts/quality/run_quality_gate.sh --base "origin/${{ github.base_ref }}"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+              && git rev-parse --verify "$BEFORE" >/dev/null 2>&1; then
+              bash scripts/quality/run_quality_gate.sh --base "$BEFORE"
+            else
+              bash scripts/quality/run_quality_gate.sh --base "HEAD~1"
+            fi
+          fi
+
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
+    needs: [quality-gate]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.14"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Qt runtime dependencies (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3
+
+      - name: Create venv, install lock, lint, typecheck, test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            PY=".venv/Scripts/python"
+          else
+            PY=".venv/bin/python"
+          fi
+          "$PY" -m pip install --upgrade pip
+          "$PY" -m pip install -r requirements.lock
+          "$PY" -m ruff check . --exclude scripts/quality
+          "$PY" -m ruff format --check . --exclude scripts/quality
+          "$PY" -m pyright
+          "$PY" -m pytest
+
+  ci-success:
+    name: ci-success
+    needs: [quality-gate, test]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All required CI legs passed
+        env:
+          QUALITY_GATE: ${{ needs.quality-gate.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          set -euo pipefail
+          echo "quality-gate=${QUALITY_GATE}"
+          echo "test=${TEST}"
+          if [ "${QUALITY_GATE}" != "success" ]; then
+            echo "A required job did not succeed."
+            exit 1
+          fi
+          if [ "${TEST}" != "success" ]; then
+            echo "test must succeed on every matrix leg."
+            exit 1
+          fi
+          echo "All required CI legs passed."

@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## État actuel
 
-pytest est déjà là : `tests/unit/`, `tests/integration/`, `pytest.ini`. CI : `.github/workflows/pytest.yml` (Python 3.11, trois OS).
+pytest : `tests/unit/`, `tests/integration/`, `pyproject.toml` / `pytest.ini` (`pythonpath = .`). CI : `.github/workflows/build-and-test.yml` (quality-gate, puis ruff / pyright / pytest sur trois OS × 3.11 et 3.14, `ci-success`).
 
 ## Périmètre
 
@@ -26,4 +26,4 @@ Enregistrer tout nouveau fichier `test_*.py` sous `tests/`.
 
 Pas de `sleep` dans les unitaires. Pas de dépendance au disque du mainteneur.
 
-Fin de tâche : `.venv/bin/pytest`. Ce lot n’ajoute pas de porte pack.
+Fin de tâche : `bash scripts/quality/run_quality_gate.sh`. pytest seul : `.venv/bin/python -m pytest`.

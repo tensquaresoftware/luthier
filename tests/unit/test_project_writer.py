@@ -75,7 +75,7 @@ def test_write_cleans_tmp_on_failure(tmp_path):
     dest = tmp_path / "MyPlugin"
     spec = make_spec(tmp_path)
     writer = ProjectWriter(Path("/nonexistent"), dest)
-    with pytest.raises(Exception):
+    with pytest.raises((OSError, KeyError)):
         writer.write({}, {}, spec)
     tmp_path_dir = dest.parent / (dest.name + ".tmp")
     assert not tmp_path_dir.exists()
@@ -91,6 +91,8 @@ def test_write_rename_failure_propagates(tmp_path):
     writer.write(ctx, tokens, spec)
     assert dest.exists()
 
-    with patch.object(Path, "rename", side_effect=OSError("simulated rename failure")):
-        with pytest.raises(OSError, match="simulated rename failure"):
-            writer.write(ctx, tokens, spec)
+    with (
+        patch.object(Path, "rename", side_effect=OSError("simulated rename failure")),
+        pytest.raises(OSError, match="simulated rename failure"),
+    ):
+        writer.write(ctx, tokens, spec)

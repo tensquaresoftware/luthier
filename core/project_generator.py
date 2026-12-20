@@ -6,7 +6,6 @@ with no dependency on any external generator.
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from core import render_context
 from core.project_spec import ProjectSpec
@@ -44,10 +43,7 @@ def session_regenerate_eligible(project_dir: Path, last_generated: Path | None) 
     if last_generated is None:
         return False
     try:
-        return (
-            project_dir.expanduser().resolve()
-            == last_generated.expanduser().resolve()
-        )
+        return project_dir.expanduser().resolve() == last_generated.expanduser().resolve()
     except OSError:
         return False
 
@@ -70,12 +66,12 @@ def templates_dir() -> Path:
 class ProjectGenerator:
     """Builds a project directory from form values and copy settings."""
 
-    def __init__(self, templates: Optional[Path] = None, overrides: Optional[Path] = None):
+    def __init__(self, templates: Path | None = None, overrides: Path | None = None):
         self._templates = templates or templates_dir()
         self._overrides = overrides
 
     @property
-    def error(self) -> Optional[str]:
+    def error(self) -> str | None:
         if self._templates.is_dir():
             return None
         return f"templates not found at {self._templates}"

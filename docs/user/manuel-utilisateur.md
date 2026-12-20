@@ -398,12 +398,12 @@ Sur **macOS**, l’application autonome `Luthier.app` requiert un Mac **Apple Si
 
 ### Depuis les sources (développeurs)
 
-Cette voie suppose Python 3.11+ et un environnement virtuel. Consultez [CONTRIBUTING.md](../../CONTRIBUTING.md) dans le dépôt pour la procédure complète. En résumé :
+Cette voie suppose Python 3.11+ (interpréteur mainteneur : 3.14) et un environnement virtuel. Consultez [CONTRIBUTING.md](../../CONTRIBUTING.md) dans le dépôt pour la procédure complète, y compris la porte qualité. En résumé :
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install -r requirements-dev.txt
+python -m pip install -r requirements.lock
 .venv/bin/python main.py           # Windows : .venv\Scripts\python main.py
 ```
 
@@ -450,7 +450,7 @@ La barre de statut est votre retour principal après une action importante (gén
 - les messages d’**erreur** sont en rouge
 - les chemins longs passent sur plusieurs lignes au lieu d’encombrer les boutons
 
-Exemples : *« Project generated at /Users/vous/Documents/MySynth »*, *« Project regenerated at … »*, *« Preferences imported from client-a.json »*.
+Exemples : *« Project generated at ~/Documents/MySynth »*, *« Project regenerated at … »*, *« Preferences imported from client-a.json »*.
 
 L’enregistrement automatique dans **Preferences** affiche uniquement un badge **Saved** sur le champ modifié — il n’utilise pas cette barre de statut globale.
 
@@ -649,8 +649,8 @@ La ligne correspondant à **votre OS actuel** dispose d’un bouton **Choose…*
 
 | OS | Destination folder | JUCE directory |
 |----|-------------------|----------------|
-| macOS | `/Users/vous/Documents/Plugins` | `/Users/vous/Dev/SDKs/JUCE` |
-| Windows | `C:/Users/vous/Documents/Plugins` | `C:/Users/vous/Dev/SDKs/JUCE` |
+| macOS | `~/Documents/Plugins` | `/opt/sdks/JUCE-8` |
+| Windows | `C:/Example/Documents/Plugins` | `C:/sdks/JUCE-8` |
 | Linux | `/home/vous/Documents/Plugins` | `/home/vous/Dev/SDKs/JUCE` |
 
 Configurez ces chemins une fois dans **Preferences → Workspace**, **Export Preferences…**, puis importez sur chaque machine. Les surcharges par projet vivent dans **Project → Workspace** et sont écrites dans `.luthier.json` à la génération.
@@ -688,15 +688,15 @@ Copy to central artefacts folder  [✓]
 
 Le chemin correspondant à **votre OS actuel** dispose d’un bouton **Choose…**. Les deux autres se saisissent au clavier (ou par collage), car un sélecteur sur votre machine ne peut pas produire un chemin valide pour un autre OS (par exemple `D:\Plugins` depuis macOS). C’est normal si vous développez sur une seule plateforme : vous pouvez laisser les autres champs vides pour l’instant.
 
-#### Dossier dans le cloud (Dropbox, OneDrive, NAS…)
+#### Dossier dans le cloud (cloud sync, OneDrive, NAS…)
 
-Un cas d’usage intéressant consiste à pointer chaque chemin vers le **même dossier logique** au sein d’un service cloud ou d’un partage réseau — par exemple `Dev/Artefacts/JUCE` dans votre Dropbox, OneDrive ou montage NAS. Il faut malgré tout renseigner **trois chemins** (un par OS), car chaque système exprime cet emplacement différemment :
+Un cas d’usage intéressant consiste à pointer chaque chemin vers le **même dossier logique** au sein d’un service cloud ou d’un partage réseau — par exemple `Dev/Artefacts/JUCE` dans votre dossier de synchronisation cloud, OneDrive ou montage NAS. Il faut malgré tout renseigner **trois chemins** (un par OS), car chaque système exprime cet emplacement différemment :
 
 | OS | Exemple de chemin |
 |----|-------------------|
-| macOS | `/Users/vous/Dropbox/Dev/Artefacts/JUCE` |
-| Windows | `C:\Users\vous\Dropbox\Dev\Artefacts\JUCE` |
-| Linux | `/home/vous/Dropbox/Dev/Artefacts/JUCE` |
+| macOS | `~/Library/CloudStorage/cloud-sync/Dev/Artefacts/JUCE` |
+| Windows | `C:\Example\cloud-sync\Dev\Artefacts\JUCE` |
+| Linux | `/home/vous/cloud-sync/Dev/Artefacts/JUCE` |
 
 Après chaque compilation réussie, **CMake** (via le projet généré, pas Luthier) peut copier les binaires dans des **sous-dossiers par plateforme** sous cette racine : `macOS/` (avec un sous-dossier d’architecture tel que `ARM/` ou `Universal/`), `Windows/` et `Linux/`. Lorsque vous compilez le même projet sur plusieurs machines, la synchronisation fusionne ces branches en une arborescence unique — pratique pour archiver ou préparer une release sans tri manuel :
 
@@ -981,7 +981,7 @@ Emplacements typiques du **répertoire de configuration** Luthier :
 
 | Plateforme | Chemin |
 |------------|--------|
-| Windows | `%LOCALAPPDATA%\Luthier\` (ex. `C:/Users/Vous/AppData/Local/Luthier/`) |
+| Windows | `%LOCALAPPDATA%\Luthier\` (ex. `C:/Example/AppData/Local/Luthier/`) |
 | macOS | `~/Library/Preferences/Luthier/` |
 | Linux | `~/.config/Luthier/` |
 
@@ -1033,7 +1033,7 @@ Luthier enregistre et affiche les chemins de dossiers avec des **slashs avant** 
 
 | Saisie | Valeur enregistrée |
 |--------|-------------------|
-| `C:\Users\Dev\Projects` | `C:/Users/Dev/Projects` |
+| `C:\Example\Dev\Projects` | `C:/Example/Dev/Projects` |
 | `D:\Plugins\VST3` | `D:/Plugins/VST3` |
 | `  /opt/juce  ` | `/opt/juce` |
 

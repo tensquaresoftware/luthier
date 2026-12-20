@@ -1,6 +1,6 @@
 """Inline 'Saved' capsule badge overlaid inside an input widget."""
 
-from PySide6.QtCore import QPropertyAnimation, QTimer, Qt
+from PySide6.QtCore import QPropertyAnimation, Qt, QTimer
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect,
     QLabel,
@@ -67,10 +67,7 @@ class BadgedInputHost(QWidget):
         self._badge.adjustSize()
         badge_w = max(self._badge.sizeHint().width(), self._badge.width())
         badge_h = self._badge.height()
-        if self._badge_at_top:
-            y = 6
-        else:
-            y = max(0, (self.height() - badge_h) // 2)
+        y = 6 if self._badge_at_top else max(0, (self.height() - badge_h) // 2)
         x = max(0, self.width() - badge_w - 8)
         self._badge.setGeometry(x, y, badge_w, badge_h)
 

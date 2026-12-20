@@ -45,8 +45,8 @@ Related commits: `78dcf03` (QA fixes), `e78bce6` (Workspace per-OS), `fc433ac` (
 
 | OS | JUCE (example) |
 | --- | --- |
-| macOS | `/Volumes/Guillaume/Dev/SDKs/JUCE` |
-| Windows | `C:/Users/Guillaume/Dev/SDKs/JUCE` |
+| macOS | `/opt/sdks/JUCE-8` |
+| Windows | `C:/sdks/JUCE-8` |
 | Linux | `/home/guillaume/Dev/SDKs/JUCE` |
 
 ---
@@ -81,11 +81,11 @@ Related commits: `78dcf03` (QA fixes), `e78bce6` (Workspace per-OS), `fc433ac` (
 - [x] First launch: no crash; **Workspace** section filled (legacy `destinationDir` / `juceDir` keys spread to host OS if migration needed).
 - [x] Identity (**Manufacturer**, color, etc.) **unchanged** after migration.
 
-### W3b — Cross-platform import (Dropbox / USB) (~5 min)
+### W3b — Cross-platform import (cloud sync / USB) (~5 min)
 
 > **Key scenario:** export prefs on one machine, import on another, complete **host** paths with **Choose…**.
 
-- [x] Machine A (e.g. Linux): customize **Preferences** → **Export Preferences…** to Dropbox.
+- [x] Machine A (e.g. Linux): customize **Preferences** → **Export Preferences…** to a cloud-sync folder.
 - [x] Machine B (e.g. macOS): **Import Preferences…** → **success** even if the **macOS destination** row is still empty.
 - [x] Machine A paths (e.g. Linux) are present; host rows on B are empty or to be completed.
 - [x] **Choose…** on destination and **host** JUCE → **Saved** badge → close / reopen Luthier: host paths preserved.

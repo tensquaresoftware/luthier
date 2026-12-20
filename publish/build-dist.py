@@ -21,7 +21,7 @@ def _venv_python() -> Path:
     raise SystemExit(
         "Virtual environment not found (.venv). Create it first, then install dev deps:\n"
         "  python -m venv .venv\n"
-        "  pip install -r requirements-dev.txt"
+        "  pip install -r requirements.lock"
     )
 
 

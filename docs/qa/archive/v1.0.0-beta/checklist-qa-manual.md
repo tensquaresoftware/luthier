@@ -277,8 +277,8 @@ Steps are identical from one OS to another; only specific notes (installation, p
 ### B6 — Central binaries folder (optional)
 
 - [x] **Artefacts** section: check **Copy to central artefacts folder**.
-- [x] **Windows** path: **Choose…** (e.g. `C:/Users/Vous/Documents/ArtefactsQA`).
-- [x] **macOS** and **Linux** fields: enter plausible paths (e.g. `/Users/vous/Documents/ArtefactsQA`, `/home/vous/ArtefactsQA`).
+- [x] **Windows** path: **Choose…** (e.g. `C:/Example/Documents/ArtefactsQA`).
+- [x] **macOS** and **Linux** fields: enter plausible paths (e.g. `~/Documents/ArtefactsQA`, `/home/vous/ArtefactsQA`).
 - [x] Regenerate `TestLuthier` → no validation error.
 
 ### B7 — Code templates (Templates tab)
@@ -410,7 +410,7 @@ Steps are identical from one OS to another; only specific notes (installation, p
 
 - [x] **Artefacts** section: check **Copy to central artefacts folder**.
 - [x] **Linux** path: **Choose…** (e.g. `/home/vous/Documents/ArtefactsQA`).
-- [x] **macOS** and **Windows** fields: enter plausible paths (e.g. `/Users/vous/Documents/ArtefactsQA`, `D:/ArtefactsQA`).
+- [x] **macOS** and **Windows** fields: enter plausible paths (e.g. `~/Documents/ArtefactsQA`, `D:/ArtefactsQA`).
 - [x] Regenerate `TestLuthier` → no validation error.
 
 ### C7 — Code templates (Templates tab)

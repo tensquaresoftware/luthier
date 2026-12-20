@@ -1,15 +1,15 @@
 """Reusable form field with inline orange/red validation feedback."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from app.qss import repolish
-from core.paths import is_path_validator, normalize_portable_path
 from app.widgets.elided_line_edit import ElidedLineEdit
 from app.widgets.saved_badge import BadgedInputHost
+from core.paths import is_path_validator, normalize_portable_path
 
 Validator = Callable[[str], tuple[bool, str]]
 

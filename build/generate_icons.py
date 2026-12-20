@@ -16,7 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = PROJECT_ROOT / "resources"
 ICONS = RESOURCES / "icons"
 SOURCE_PATH = RESOURCES / "luthier-icon.png"
-SOURCE_SIZE = 1024                                              # master icon from Figma (square)
+SOURCE_SIZE = 1024  # master icon from Figma (square)
 ICONSET = PROJECT_ROOT / "build" / "luthier.iconset"
 
 # macOS iconset sizes (px): name suffix -> side length
@@ -77,17 +77,19 @@ def _write_ico(png_paths: list[Path], out_path: Path) -> None:
     blobs = bytearray()
     for size, data in entries:
         dim = 0 if size >= 256 else size
-        directory.extend(struct.pack(
-            "<BBBBHHII",
-            dim,
-            dim,
-            0,
-            0,
-            1,
-            32,
-            len(data),
-            offset,
-        ))
+        directory.extend(
+            struct.pack(
+                "<BBBBHHII",
+                dim,
+                dim,
+                0,
+                0,
+                1,
+                32,
+                len(data),
+                offset,
+            )
+        )
         blobs.extend(data)
         offset += len(data)
     out_path.write_bytes(header + directory + blobs)
@@ -101,7 +103,7 @@ def main() -> int:
     is_macos = sys.platform == "darwin"
     is_windows = sys.platform == "win32"
 
-    app = QApplication([])
+    qt_app = QApplication([])
     source = _load_source()
     _render_png(source, 512, ICONS / "luthier.png")
     print(f"wrote {ICONS / 'luthier.png'}")
@@ -136,6 +138,7 @@ def main() -> int:
             )
             print(f"wrote {ico_path}")
 
+    qt_app.quit()
     return 0
 
 

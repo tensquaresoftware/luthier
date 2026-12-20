@@ -149,7 +149,7 @@ def test_generate_plugin_code_produces_valid_codes():
 @pytest.mark.parametrize(
     "value, expect_ok",
     [
-        ("/Users/dev/out", True),
+        ("/home/you/out", True),
         ("/café/path", True),
         ("", False),
         ("   ", False),

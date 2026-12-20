@@ -1,5 +1,6 @@
 """User preferences persisted as JSON, replacing generator-configuration.py edits."""
 
+import contextlib
 import json
 from pathlib import Path
 
@@ -48,25 +49,42 @@ _DEFAULTS = {
 }
 
 _PROFILE_KEYS = (
-    "manufacturer", "manufacturerCode", "pluginCode",
-    "companyCopyright", "companyWebsite", "companyEmail",
+    "manufacturer",
+    "manufacturerCode",
+    "pluginCode",
+    "companyCopyright",
+    "companyWebsite",
+    "companyEmail",
     *WORKSPACE_KEYS,
-    "pluginType", "pluginFormats", "cxxStandard",
-    "preprocessorDefinitions", "headerSearchPaths",
-    "copyToSystemFolders", "copyToArtefactsDir",
-    "artefactsDirWindows", "artefactsDirMacos", "artefactsDirLinux",
+    "pluginType",
+    "pluginFormats",
+    "cxxStandard",
+    "preprocessorDefinitions",
+    "headerSearchPaths",
+    "copyToSystemFolders",
+    "copyToArtefactsDir",
+    "artefactsDirWindows",
+    "artefactsDirMacos",
+    "artefactsDirLinux",
 )
 
 _IDENTITY_KEYS = (
-    "manufacturer", "manufacturerCode", "pluginCode",
-    "companyCopyright", "companyWebsite", "companyEmail",
+    "manufacturer",
+    "manufacturerCode",
+    "pluginCode",
+    "companyCopyright",
+    "companyWebsite",
+    "companyEmail",
 )
 
 _WORKSPACE_KEYS = WORKSPACE_KEYS
 
 _ARTEFACT_KEYS = (
-    "copyToSystemFolders", "copyToArtefactsDir",
-    "artefactsDirWindows", "artefactsDirMacos", "artefactsDirLinux",
+    "copyToSystemFolders",
+    "copyToArtefactsDir",
+    "artefactsDirWindows",
+    "artefactsDirMacos",
+    "artefactsDirLinux",
 )
 
 _COMPILATION_KEYS = ("cxxStandard", "preprocessorDefinitions", "headerSearchPaths")
@@ -76,10 +94,23 @@ _PLUGIN_KEYS = ("pluginType", "pluginFormats")
 _VALID_PLUGIN_TYPES = frozenset(key for key, _ in PLUGIN_TYPES)
 _VALID_PLUGIN_FORMATS = frozenset({"AU", "VST3", "Standalone"})
 _VALID_CXX = frozenset({"C++17", "C++20", "C++23"})
-
-LOAD_WARNING_MESSAGE = (
-    "Preferences file was corrupt and has been reset to defaults."
+_IDENTITY_CHECKS = (
+    ("manufacturer", validation.validate_manufacturer_name),
+    ("manufacturerCode", validation.validate_manufacturer_code),
+    ("pluginCode", validation.validate_plugin_code),
+    ("companyCopyright", validation.validate_optional),
+    ("companyWebsite", validation.validate_optional),
+    ("companyEmail", validation.validate_optional),
 )
+_PATH_CHECKS = (
+    ("preprocessorDefinitions", validation.validate_optional),
+    ("headerSearchPaths", validation.validate_optional),
+    ("artefactsDirWindows", validation.validate_optional_path),
+    ("artefactsDirMacos", validation.validate_optional_path),
+    ("artefactsDirLinux", validation.validate_optional_path),
+)
+
+LOAD_WARNING_MESSAGE = "Preferences file was corrupt and has been reset to defaults."
 
 BOOTSTRAP_WARNING_MESSAGE = (
     "Preferences could not be loaded from disk; using defaults for this session."
@@ -92,9 +123,7 @@ def factory_defaults(desktop: str | None = None) -> dict:
     """Return a fresh profile dict with factory values (Desktop on host OS)."""
     data = dict(_DEFAULTS)
     if desktop is None:
-        desktop = QStandardPaths.writableLocation(
-            QStandardPaths.StandardLocation.DesktopLocation
-        )
+        desktop = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation)
     if not str(desktop).strip():
         desktop = str(Path.home())
     host_dest = host_workspace_field_key("destination")
@@ -119,27 +148,19 @@ def _validate_host_destination(value: str, *, required: bool) -> tuple[bool, str
     return validation.validate_destination(value)
 
 
-def validate_profile(
-    data: dict,
-    *,
-    require_host_destination: bool = True,
-) -> tuple[bool, str]:
-    """Validate an imported or in-memory profile dict; return (ok, first error)."""
-    profile = _complete_profile(data)
-    host_dest = host_workspace_field_key("destination")
-    host_juce = host_workspace_field_key("juce")
-    checks = [
-        ("manufacturer", validation.validate_manufacturer_name),
-        ("manufacturerCode", validation.validate_manufacturer_code),
-        ("pluginCode", validation.validate_plugin_code),
-        ("companyCopyright", validation.validate_optional),
-        ("companyWebsite", validation.validate_optional),
-        ("companyEmail", validation.validate_optional),
-    ]
+def _first_validator_error(profile: dict, checks: tuple) -> tuple[bool, str] | None:
     for key, validator in checks:
         ok, message = validator(str(profile.get(key, "")))
         if not ok:
             return False, message
+    return None
+
+
+def _validate_workspace_fields(
+    profile: dict, *, require_host_destination: bool
+) -> tuple[bool, str] | None:
+    host_dest = host_workspace_field_key("destination")
+    host_juce = host_workspace_field_key("juce")
     ok, message = _validate_host_destination(
         str(profile.get(host_dest, "")),
         required=require_host_destination,
@@ -153,26 +174,18 @@ def validate_profile(
         if key in (host_dest, host_juce):
             continue
         value = str(profile.get(key, ""))
-        if value.strip():
-            ok, message = validation.validate_optional_path(value)
-            if not ok:
-                return False, message
-    checks_text = [
-        ("preprocessorDefinitions", validation.validate_optional),
-        ("headerSearchPaths", validation.validate_optional),
-        ("artefactsDirWindows", validation.validate_optional_path),
-        ("artefactsDirMacos", validation.validate_optional_path),
-        ("artefactsDirLinux", validation.validate_optional_path),
-    ]
-    for key, validator in checks_text:
-        ok, message = validator(str(profile.get(key, "")))
+        if not value.strip():
+            continue
+        ok, message = validation.validate_optional_path(value)
         if not ok:
             return False, message
+    return None
+
+
+def _validate_plugin_shape(profile: dict) -> tuple[bool, str] | None:
     plugin_type = str(profile.get("pluginType", ""))
     if plugin_type not in _VALID_PLUGIN_TYPES:
-        return False, (
-            "Plugin type must be instrument, audio-effect, or midi-effect."
-        )
+        return False, "Plugin type must be instrument, audio-effect, or midi-effect."
     formats = str(profile.get("pluginFormats", "")).split()
     if not formats:
         return False, "Select at least one plugin format."
@@ -184,6 +197,30 @@ def validate_profile(
     for flag in ("copyToSystemFolders", "copyToArtefactsDir"):
         if flag in profile and not isinstance(profile[flag], bool):
             return False, f"{flag} must be a boolean."
+    return None
+
+
+def validate_profile(
+    data: dict,
+    *,
+    require_host_destination: bool = True,
+) -> tuple[bool, str]:
+    """Validate an imported or in-memory profile dict; return (ok, first error)."""
+    profile = _complete_profile(data)
+    identity_error = _first_validator_error(profile, _IDENTITY_CHECKS)
+    if identity_error:
+        return identity_error
+    workspace_error = _validate_workspace_fields(
+        profile, require_host_destination=require_host_destination
+    )
+    if workspace_error:
+        return workspace_error
+    path_error = _first_validator_error(profile, _PATH_CHECKS)
+    if path_error:
+        return path_error
+    shape_error = _validate_plugin_shape(profile)
+    if shape_error:
+        return shape_error
     if "accentColor" in data:
         ok, message = validate_accent_color(data["accentColor"])
         if not ok:
@@ -218,9 +255,7 @@ class Preferences:
             try:
                 self.save()
             except OSError as error:
-                raise OSError(
-                    f"Could not create preferences at {self._path}: {error}"
-                ) from error
+                raise OSError(f"Could not create preferences at {self._path}: {error}") from error
         self._initialized = True
 
     def bootstrap(self) -> None:
@@ -294,10 +329,8 @@ class Preferences:
         self._load_warning = LOAD_WARNING_MESSAGE
         self._data = factory_defaults()
         self._data["accentColor"] = DEFAULT_ACCENT_COLOR
-        try:
+        with contextlib.suppress(OSError):
             self.save()
-        except OSError:
-            pass
 
     def get(self, key: str):
         return self._data.get(key, _DEFAULTS.get(key))

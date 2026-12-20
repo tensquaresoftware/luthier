@@ -3,6 +3,7 @@
 import json
 import sys
 from dataclasses import fields
+from typing import Any
 
 import pytest
 
@@ -12,8 +13,8 @@ from core.project_spec import ProjectSpec
 from tests.conftest import workspace_attr
 
 
-def _make_spec(**kwargs):
-    defaults = dict(
+def _default_spec_kwargs() -> dict[str, Any]:
+    defaults: dict[str, Any] = dict(
         project_name="MyPlugin",
         project_display_name="My Plugin",
         project_version="2.1.0",
@@ -49,8 +50,13 @@ def _make_spec(**kwargs):
         vst_num_midi_ins=16,
         vst_num_midi_outs=8,
     )
+    defaults[workspace_attr(host_workspace_field_key("destination"))] = "/tmp/out"
+    return defaults
+
+
+def _make_spec(**kwargs: Any) -> ProjectSpec:
+    defaults = _default_spec_kwargs()
     host_dest = host_workspace_field_key("destination")
-    defaults[workspace_attr(host_dest)] = "/tmp/out"
     if "destination_dir" in kwargs:
         dest = kwargs.pop("destination_dir")
         defaults[workspace_attr(host_dest)] = dest
@@ -163,7 +169,9 @@ def test_from_dict_missing_characteristic_keys_use_instrument_defaults():
     assert restored.vst_num_midi_outs == 16
 
 
-@pytest.mark.parametrize("value,expected", [("synth_no_input", "synth-no-input"), ("midi_effect", "midi-effect")])
+@pytest.mark.parametrize(
+    "value,expected", [("synth_no_input", "synth-no-input"), ("midi_effect", "midi-effect")]
+)
 def test_from_dict_normalizes_legacy_audio_io_values(value, expected):
     restored = ProjectSpec.from_dict({"audioIoPreset": value})
     assert restored.audio_io_preset == expected

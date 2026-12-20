@@ -6,10 +6,10 @@ from PySide6.QtCore import QStandardPaths, Signal
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from app.qss import repolish
-from core.paths import normalize_portable_path
 from app.widgets.elided_line_edit import ElidedLineEdit
 from app.widgets.saved_badge import BadgedInputHost
 from app.widgets.validated_field import FieldSpec, make_field_label
+from core.paths import normalize_portable_path
 
 _LABEL_WIDTH = 150
 

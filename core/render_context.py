@@ -89,9 +89,15 @@ def _on_off(enabled: bool) -> str:
 def _artefact_entries(d: dict) -> dict:
     enabled = d["copyToArtefactsDir"]
     return {
-        "macosArtefactEntry": _artefact_entry(enabled, "ARTEFACTS_DIR_MACOS", d.get("artefactsDirMacos", "")),
-        "windowsArtefactEntry": _artefact_entry(enabled, "ARTEFACTS_DIR_WINDOWS", d.get("artefactsDirWindows", "")),
-        "linuxArtefactEntry": _artefact_entry(enabled, "ARTEFACTS_DIR_LINUX", d.get("artefactsDirLinux", "")),
+        "macosArtefactEntry": _artefact_entry(
+            enabled, "ARTEFACTS_DIR_MACOS", d.get("artefactsDirMacos", "")
+        ),
+        "windowsArtefactEntry": _artefact_entry(
+            enabled, "ARTEFACTS_DIR_WINDOWS", d.get("artefactsDirWindows", "")
+        ),
+        "linuxArtefactEntry": _artefact_entry(
+            enabled, "ARTEFACTS_DIR_LINUX", d.get("artefactsDirLinux", "")
+        ),
     }
 
 

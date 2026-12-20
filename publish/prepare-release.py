@@ -11,69 +11,25 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from dataclasses import dataclass
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PUBLISH_DIR = Path(__file__).resolve().parent
+if str(PUBLISH_DIR) not in sys.path:
+    sys.path.insert(0, str(PUBLISH_DIR))
+
+from release_paths import (  # noqa: E402
+    CHECKSUM_FILE,
+    NOTES_FILE,
+    AppVersion,
+    ReleasePaths,
+)
+
 GITHUB_REPO = "tensquaresoftware/luthier"
 RELEASES_ROOT = PROJECT_ROOT / "_local" / "releases"
 TEMPLATE_DIR = PUBLISH_DIR / "templates"
 
 PLATFORM_ASSETS = ("macos", "windows", "linux")
-CHECKSUM_FILE = "SHA256SUMS.txt"
-NOTES_FILE = "RELEASE_NOTES.md"
-
-
-@dataclass(frozen=True)
-class AppVersion:
-    version: str
-    revision_date: str
-
-
-@dataclass(frozen=True)
-class ReleasePaths:
-    version: str
-    release_dir: Path
-
-    @property
-    def macos_archive(self) -> Path:
-        return self.release_dir / f"Luthier-{self.version}-macos.zip"
-
-    @property
-    def windows_archive(self) -> Path:
-        return self.release_dir / f"Luthier-{self.version}-windows.zip"
-
-    @property
-    def linux_archive(self) -> Path:
-        return self.release_dir / f"Luthier-{self.version}-linux.zip"
-
-    @property
-    def docs_archive(self) -> Path:
-        return self.release_dir / f"Luthier-{self.version}-docs.zip"
-
-    @property
-    def checksums(self) -> Path:
-        return self.release_dir / CHECKSUM_FILE
-
-    @property
-    def notes(self) -> Path:
-        return self.release_dir / NOTES_FILE
-
-    def platform_archive(self, platform: str) -> Path:
-        return {
-            "macos": self.macos_archive,
-            "windows": self.windows_archive,
-            "linux": self.linux_archive,
-        }[platform]
-
-    def distributable_archives(self) -> tuple[Path, ...]:
-        return (
-            self.macos_archive,
-            self.windows_archive,
-            self.linux_archive,
-            self.docs_archive,
-        )
 
 
 def read_app_version(root: Path = PROJECT_ROOT) -> AppVersion:
@@ -421,25 +377,16 @@ def publish_ci(
     gh_release_create(paths, prerelease=resolved_prerelease)
 
 
-def publish_release(
-    paths: ReleasePaths,
-    *,
-    yes: bool,
-    prerelease: bool,
-    skip_tag_push: bool,
-) -> None:
+def _assert_publish_ready(paths: ReleasePaths) -> str:
     verify_release(paths)
-
     if not paths.notes.is_file():
         raise SystemExit(f"Missing {NOTES_FILE}. Run: publish/prepare-release.py finalize")
-
     if _git_output("status", "--porcelain"):
         raise SystemExit("Git working tree is not clean. Commit or stash changes first.")
-
     tag = paths.version
-    if subprocess.run(["git", "rev-parse", tag], cwd=PROJECT_ROOT, capture_output=True).returncode == 0:
+    local_tag = subprocess.run(["git", "rev-parse", tag], cwd=PROJECT_ROOT, capture_output=True)
+    if local_tag.returncode == 0:
         raise SystemExit(f"Git tag already exists: {tag}")
-
     remote_tag = subprocess.run(
         ["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
         cwd=PROJECT_ROOT,
@@ -448,7 +395,10 @@ def publish_release(
     )
     if remote_tag.stdout.strip():
         raise SystemExit(f"Remote tag already exists: {tag}")
+    return tag
 
+
+def _confirm_publish(paths: ReleasePaths, tag: str, *, yes: bool, prerelease: bool) -> bool:
     print()
     print(f"Ready to publish Luthier {paths.version}")
     print(f"  Tag     : {tag}")
@@ -457,17 +407,28 @@ def publish_release(
     if prerelease:
         print("  Mode    : pre-release")
     print()
+    if yes:
+        return True
+    answer = input("Continue? [y/N] ").strip().lower()
+    if answer in {"y", "yes"}:
+        return True
+    print("Aborted.")
+    return False
 
-    if not yes:
-        answer = input("Continue? [y/N] ").strip().lower()
-        if answer not in {"y", "yes"}:
-            print("Aborted.")
-            return
 
+def publish_release(
+    paths: ReleasePaths,
+    *,
+    yes: bool,
+    prerelease: bool,
+    skip_tag_push: bool,
+) -> None:
+    tag = _assert_publish_ready(paths)
+    if not _confirm_publish(paths, tag, yes=yes, prerelease=prerelease):
+        return
     _run(["git", "tag", "-a", tag, "-m", f"Luthier {paths.version}"])
     if not skip_tag_push:
         _run(["git", "push", "origin", tag])
-
     gh_release_create(paths, prerelease=prerelease)
 
 

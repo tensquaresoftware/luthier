@@ -2,7 +2,6 @@
 """Luthier: GUI front-end for the JUCE Project Generator."""
 
 import sys
-from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 

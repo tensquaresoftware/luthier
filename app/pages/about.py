@@ -10,14 +10,14 @@ from app.version import REVISION_DATE, VERSION
 _LOGO_WIDTH = 193
 _LOGO_HEIGHT = 280
 _CARD_SIZE = 600
-_LOGO_ZONE_HEIGHT = 360                                           # 40 + logo + 40
+_LOGO_ZONE_HEIGHT = 360  # 40 + logo + 40
 _CREDITS_ZONE_HEIGHT = 240
 _LOGO_ZONE_PADDING_V = 40
 _CREDITS_H_PADDING = 28
 _CREDIT_INTERLINE_EM = 0.5
 _CREDIT_PROBE_TEXT = "Hg"  # ascenders + descenders for QLabel sizeHint, not raw font metrics
 _CREDITS_EXTRA_WIDTH = 20
-_CREDITS_BEFORE_BOTTOM_RULE = 10                                  # room above bottom divider (descenders)
+_CREDITS_BEFORE_BOTTOM_RULE = 10  # room above bottom divider (descenders)
 _BMAD_PREFIX = "Yet another project successfully completed with "
 # Stack minimum — not the 600 px card — so Project/Prefs can shrink on short displays.
 _MIN_STACK_HEIGHT = 120
@@ -215,7 +215,10 @@ class AboutPage(QWidget):
             ("Organization : Ten Square Software", None),
             ("Author : Guillaume DUPONT", None),
             ("Email : tensquaresoftware@gmail.com", "mailto:tensquaresoftware@gmail.com"),
-            ("GitHub : github.com/tensquaresoftware/luthier", "https://github.com/tensquaresoftware/luthier"),
+            (
+                "GitHub : github.com/tensquaresoftware/luthier",
+                "https://github.com/tensquaresoftware/luthier",
+            ),
             (f"Version : {VERSION}", None),
             (f"Revision date : {REVISION_DATE}", None),
         ]

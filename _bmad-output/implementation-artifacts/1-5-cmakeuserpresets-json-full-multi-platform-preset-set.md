@@ -298,10 +298,10 @@ All within limits. ✓
 No automated tests yet (Epic 3). Manual verification:
 
 1. Run `.venv/bin/python main.py`
-2. Set artefacts paths in Preferences: `artefactsDirMacos=/Users/me/Plugins`, `artefactsDirWindows=C:\Plugins`, `artefactsDirLinux=/home/me/plugins`; enable "Copy to central artefacts folder"
+2. Set artefacts paths in Preferences: `artefactsDirMacos=~/Plugins`, `artefactsDirWindows=C:\Plugins`, `artefactsDirLinux=/home/me/plugins`; enable "Copy to central artefacts folder"
 3. Generate a project → open `CMakeUserPresets.json`:
    - Exactly 10 `configurePresets` with correct names (AC1) ✓
-   - Each macOS preset has `"ARTEFACTS_DIR_MACOS": "/Users/me/Plugins"` (AC2) ✓
+   - Each macOS preset has `"ARTEFACTS_DIR_MACOS": "~/Plugins"` (AC2) ✓
    - Each Windows preset has `"ARTEFACTS_DIR_WINDOWS": "C:\\Plugins"` (AC2) ✓
    - Each Linux preset has `"ARTEFACTS_DIR_LINUX": "/home/me/plugins"` (AC2) ✓
 4. Uncheck "Copy to central artefacts folder" → regenerate → no `ARTEFACTS_DIR_*` in any preset (AC3) ✓

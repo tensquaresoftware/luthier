@@ -47,7 +47,7 @@ Fichiers déjà plus longs que ~400, à ne pas découper tant que le diff ne les
 - `publish/prepare-release.py` (~584)
 - `tests/unit/test_preferences.py` (~489)
 
-Pas encore de porte pack. Fin de tâche de code : `.venv/bin/pytest` dans le venv. Ne pas inventer `Scripts/quality/run_quality_gate.sh`.
+Fin de tâche de code : `bash scripts/quality/run_quality_gate.sh` depuis la racine, venv installé depuis le lock. Dossier portes : `scripts/quality/`.
 
 ## Signaux d'alarme
 

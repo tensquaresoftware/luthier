@@ -18,8 +18,8 @@ RELEASE_WORKFLOW = PROJECT_ROOT / ".github" / "workflows" / "release.yml"
 
 def _load_prepare_release():
     spec = importlib.util.spec_from_file_location("prepare_release", PREPARE_RELEASE)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     sys.modules["prepare_release"] = module
     spec.loader.exec_module(module)
     return module
@@ -60,9 +60,11 @@ def test_publish_ci_invokes_gh_not_git(prepare_release, tmp_path):
         calls.append([str(part) for part in cmd])
         return subprocess.CompletedProcess(cmd, 0)
 
-    with patch.object(prepare_release, "verify_release"), patch.object(
-        prepare_release, "_gh_release_exists", return_value=False
-    ), patch.object(prepare_release, "_run", side_effect=fake_run):
+    with (
+        patch.object(prepare_release, "verify_release"),
+        patch.object(prepare_release, "_gh_release_exists", return_value=False),
+        patch.object(prepare_release, "_run", side_effect=fake_run),
+    ):
         prepare_release.publish_ci(paths, yes=True)
 
     joined = [" ".join(cmd) for cmd in calls]
@@ -87,9 +89,11 @@ def test_publish_ci_stable_release_omits_prerelease_flag(prepare_release, tmp_pa
         calls.append([str(part) for part in cmd])
         return subprocess.CompletedProcess(cmd, 0)
 
-    with patch.object(prepare_release, "verify_release"), patch.object(
-        prepare_release, "_gh_release_exists", return_value=False
-    ), patch.object(prepare_release, "_run", side_effect=fake_run):
+    with (
+        patch.object(prepare_release, "verify_release"),
+        patch.object(prepare_release, "_gh_release_exists", return_value=False),
+        patch.object(prepare_release, "_run", side_effect=fake_run),
+    ):
         prepare_release.publish_ci(paths, yes=True)
 
     gh_cmd = next(cmd for cmd in calls if cmd[0:3] == ["gh", "release", "create"])
@@ -112,9 +116,11 @@ def test_gh_release_create_uploads_when_release_exists(prepare_release, tmp_path
         calls.append([str(part) for part in cmd])
         return subprocess.CompletedProcess(cmd, 0)
 
-    with patch.object(prepare_release, "verify_release"), patch.object(
-        prepare_release, "_gh_release_exists", return_value=True
-    ), patch.object(prepare_release, "_run", side_effect=fake_run):
+    with (
+        patch.object(prepare_release, "verify_release"),
+        patch.object(prepare_release, "_gh_release_exists", return_value=True),
+        patch.object(prepare_release, "_run", side_effect=fake_run),
+    ):
         prepare_release.gh_release_create(paths, prerelease=True)
 
     assert not any(cmd[0:3] == ["gh", "release", "create"] for cmd in calls)
@@ -124,35 +130,78 @@ def test_gh_release_create_uploads_when_release_exists(prepare_release, tmp_path
     assert "--prerelease" in edit_cmd
 
 
-def test_release_workflow_structure():
-    workflow = yaml.safe_load(RELEASE_WORKFLOW.read_text(encoding="utf-8"))
-    # PyYAML parses bare `on:` as boolean True
-    triggers = workflow.get("on") or workflow.get(True) or {}
+def _release_workflow() -> dict:
+    return yaml.safe_load(RELEASE_WORKFLOW.read_text(encoding="utf-8"))
 
+
+def _release_triggers(workflow: dict) -> dict:
+    # PyYAML parses bare `on:` as boolean True
+    return workflow.get("on") or workflow.get(True) or {}
+
+
+def _assert_release_triggers(workflow: dict) -> None:
+    triggers = _release_triggers(workflow)
     assert "workflow_dispatch" not in triggers
     assert "push" in triggers
     assert "tags" in triggers["push"]
     assert workflow["permissions"]["contents"] == "write"
+    assert workflow["permissions"]["checks"] == "read"
     assert workflow["concurrency"]["cancel-in-progress"] is False
 
-    jobs = workflow["jobs"]
-    assert set(jobs) == {"validate-tag", "build", "publish"}
-    assert jobs["build"]["needs"] in (["validate-tag"], "validate-tag")
-    assert jobs["publish"]["needs"] in (["build"], "build")
 
-    build_yaml = yaml.dump(jobs["build"])
+def _assert_release_jobs(jobs: dict) -> None:
+    assert set(jobs) == {
+        "validate-tag",
+        "require-ci-success",
+        "replay-tests",
+        "build",
+        "publish",
+    }
+    assert jobs["replay-tests"]["needs"] in (["require-ci-success"], "require-ci-success")
+    assert set(jobs["build"]["needs"]) == {
+        "validate-tag",
+        "require-ci-success",
+        "replay-tests",
+    }
+    assert set(jobs["publish"]["needs"]) == {
+        "validate-tag",
+        "require-ci-success",
+        "replay-tests",
+        "build",
+    }
+
+
+def _assert_build_job(job: dict) -> None:
+    build_yaml = yaml.dump(job)
     assert "publish/build-dist.py" in build_yaml
     assert "prepare-release.py --version" in build_yaml
     assert "--force pack" in build_yaml
+    assert "requirements.lock" in build_yaml
     assert "Verify macOS release archive roundtrip" in build_yaml
     assert "macos-latest" in build_yaml
     assert "windows-latest" in build_yaml
     assert "ubuntu-latest" in build_yaml
+    assert "QT_QPA_PLATFORM" in build_yaml
 
-    publish_yaml = yaml.dump(jobs["publish"])
+
+def _assert_publish_job(job: dict) -> None:
+    publish_yaml = yaml.dump(job)
     assert "prepare-release.py --version" in publish_yaml
     assert "--force finalize" in publish_yaml
     assert "publish-ci --yes" in publish_yaml
+    assert "always()" in publish_yaml
+
+
+def test_release_workflow_structure():
+    workflow = _release_workflow()
+    _assert_release_triggers(workflow)
+    jobs = workflow["jobs"]
+    _assert_release_jobs(jobs)
+    _assert_build_job(jobs["build"])
+    _assert_publish_job(jobs["publish"])
+    replay_yaml = yaml.dump(jobs["replay-tests"])
+    assert "requirements.lock" in replay_yaml
+    assert "python -m pytest" in replay_yaml or "-m pytest" in replay_yaml
 
 
 README_TEMPLATES_DIR = PROJECT_ROOT / "publish" / "templates"
@@ -175,9 +224,7 @@ def test_archive_readme_uses_starter_project_positioning(name):
 
 
 def test_macos_archive_readme_documents_quarantine_workaround():
-    text = README_TEMPLATES_DIR.joinpath("README-macos.template.txt").read_text(
-        encoding="utf-8"
-    )
+    text = README_TEMPLATES_DIR.joinpath("README-macos.template.txt").read_text(encoding="utf-8")
     assert "xattr -cr" in text
     assert "endommagé" in text
     assert "damaged" in text.lower()

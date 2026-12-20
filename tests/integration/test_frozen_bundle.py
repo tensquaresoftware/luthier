@@ -77,7 +77,6 @@ def test_generate_project_from_bundled_templates(tmp_path):
     _require_frozen_bundle()
     from core import render_context
     from core.project_writer import ProjectWriter
-
     from tests.conftest import assert_sidecar_omits_accent, make_spec
 
     bundled_templates = BUNDLED_ASSETS_ROOT / "templates"

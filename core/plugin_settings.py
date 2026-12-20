@@ -67,9 +67,7 @@ _PRESET_CHECKBOX_RULES = {
 def _require_type_key(type_key: str) -> None:
     if type_key not in _PRESET_BOOLS:
         valid = ", ".join(key for key, _ in PLUGIN_TYPES)
-        raise ValueError(
-            f"Unknown plugin type {type_key!r}. Expected one of: {valid}."
-        )
+        raise ValueError(f"Unknown plugin type {type_key!r}. Expected one of: {valid}.")
 
 
 def preset_characteristics(type_key: str) -> dict[str, bool]:

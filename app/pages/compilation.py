@@ -21,11 +21,11 @@ class CompilationSection(QWidget):
         self._last_changed = None
         self._cxx = ComboField("C++ standard", _CXX_CHOICES, _DEFAULT_CXX)
         self._defs = TextAreaField("Preprocessor defs", "one per line, e.g. MY_FLAG=1")
-        self._headers = TextAreaField("Header search paths", "one per line, relative to the project")
-        self._build_ui()
-        self._cxx._combo.currentTextChanged.connect(
-            lambda _t: self._emit_changed(self._cxx)
+        self._headers = TextAreaField(
+            "Header search paths", "one per line, relative to the project"
         )
+        self._build_ui()
+        self._cxx._combo.currentTextChanged.connect(lambda _t: self._emit_changed(self._cxx))
         self._defs._edit.textChanged.connect(lambda: self._emit_changed(self._defs))
         self._headers._edit.textChanged.connect(lambda: self._emit_changed(self._headers))
 
@@ -58,7 +58,9 @@ class CompilationSection(QWidget):
     def is_saved_sender(self, sender) -> bool:
         if sender is self:
             return True
-        return any(field.is_saved_sender(sender) for field in (self._cxx, self._defs, self._headers))
+        return any(
+            field.is_saved_sender(sender) for field in (self._cxx, self._defs, self._headers)
+        )
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)

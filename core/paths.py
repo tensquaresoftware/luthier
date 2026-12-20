@@ -1,27 +1,32 @@
 """Portable path string normalization (NFR3 / JSON sidecar safety)."""
 
+import contextlib
 import sys
 from pathlib import Path
 from typing import Literal
 
 from core import validation
 
-_PATH_VALIDATORS = frozenset({
-    validation.validate_destination,
-    validation.validate_optional_path,
-})
+_PATH_VALIDATORS = frozenset(
+    {
+        validation.validate_destination,
+        validation.validate_optional_path,
+    }
+)
 
-_PATH_DICT_KEYS = frozenset({
-    "destinationDirWindows",
-    "destinationDirMacos",
-    "destinationDirLinux",
-    "juceDirWindows",
-    "juceDirMacos",
-    "juceDirLinux",
-    "artefactsDirWindows",
-    "artefactsDirMacos",
-    "artefactsDirLinux",
-})
+_PATH_DICT_KEYS = frozenset(
+    {
+        "destinationDirWindows",
+        "destinationDirMacos",
+        "destinationDirLinux",
+        "juceDirWindows",
+        "juceDirMacos",
+        "juceDirLinux",
+        "artefactsDirWindows",
+        "artefactsDirMacos",
+        "artefactsDirLinux",
+    }
+)
 
 WORKSPACE_DESTINATION_KEYS = (
     "destinationDirWindows",
@@ -34,6 +39,7 @@ WORKSPACE_JUCE_KEYS = (
     "juceDirLinux",
 )
 WORKSPACE_KEYS = WORKSPACE_DESTINATION_KEYS + WORKSPACE_JUCE_KEYS
+
 
 def is_path_validator(validator) -> bool:
     return validator in _PATH_VALIDATORS
@@ -68,10 +74,8 @@ def resolve_dir(path: str) -> Path | None:
     if not stripped:
         return None
     candidate = Path(stripped).expanduser()
-    try:
+    with contextlib.suppress(OSError):
         candidate = candidate.resolve(strict=False)
-    except OSError:
-        pass
     return candidate if candidate.is_dir() else None
 
 

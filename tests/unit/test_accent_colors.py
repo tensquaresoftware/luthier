@@ -3,9 +3,9 @@
 import pytest
 
 from core.accent_colors import (
+    _INVALID_ACCENT_MESSAGE,
     ACCENT_PRESETS,
     DEFAULT_ACCENT_COLOR,
-    _INVALID_ACCENT_MESSAGE,
     accent_color_file_value_differs,
     is_valid_accent_color,
     normalize_accent_color,

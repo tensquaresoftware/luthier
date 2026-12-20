@@ -13,14 +13,17 @@ _Critical rules and patterns for Luthier. Focus on non-obvious details that prev
 
 ## Technology Stack & Versions
 
-- **Python 3.14** (only interpreter installed; `cp310-abi3` ABI wheel)
+- **Python floor 3.11**, maintainer interpreter **3.14** (`.python-version`). `cp310-abi3` ABI wheel
 - **PySide6 ≥ 6.7** — Qt bindings; never PyQt6 (licence incompatibility)
 - **PyInstaller ≥ 6.0** — packaging only (dev dependency)
 - **No external runtime deps** beyond PySide6; stdlib + PySide6 everywhere
 - **Qt style**: `Fusion` + full custom QSS from `app/theme.py`
+- **Install**: `python -m pip install -r requirements.lock` (clone reproductible). `requirements.txt` / `requirements-dev.txt` restent des contraintes humaines
 - **Run**: `.venv/bin/python main.py` — never `python main.py`
-- **Build**: `.venv/bin/pyinstaller Build/luthier.spec --noconfirm --distpath Dist --workpath Build`
+- **Build**: `.venv/bin/python publish/build-dist.py`
 - **Headless check**: `.venv/bin/python main.py --check`
+- **End of task**: `bash scripts/quality/run_quality_gate.sh` from the repo root
+- **CI**: `.github/workflows/build-and-test.yml` (quality-gate, then 3 OS × 3.11 / 3.14, `ci-success`)
 
 ---
 
@@ -320,7 +323,7 @@ From user requirements stated at project init:
 
 | Resource | Path |
 |----------|------|
-| Prototype generator (reference only, do not modify) | `/Volumes/Guillaume/Dev/SDKs/JUCE-8/Tools/Juce-Project-Generator/` |
+| Prototype generator (reference only, do not modify) | `/opt/sdks/JUCE-8/Tools/Juce-Project-Generator/` |
 | Projucer sources (UX/feature inspiration) | `/Applications/JUCE/extras/Projucer/` |
 | JUCE installation | `/Applications/JUCE/` |
 | GitHub repo | `https://github.com/tensquaresoftware/luthier` |

@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from app.pages.artefacts import ArtefactsSection
@@ -34,12 +34,8 @@ class ProjectPage(QScrollArea):
         self._type = PluginTypePage()
         self._formats = FormatsPage()
         self._compilation = CompilationSection()
-        self._workspace = WorkspaceSection(
-            prefs, folder_start_resolver=folder_start_resolver
-        )
-        self._artefacts = ArtefactsSection(
-            prefs, folder_start_resolver=folder_start_resolver
-        )
+        self._workspace = WorkspaceSection(prefs, folder_start_resolver=folder_start_resolver)
+        self._artefacts = ArtefactsSection(prefs, folder_start_resolver=folder_start_resolver)
         self._build_ui()
         self._connect_signals()
         self._type.set_dirty_callback(lambda: self.is_dirty())

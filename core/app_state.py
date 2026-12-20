@@ -1,5 +1,6 @@
 """Lightweight app state persisted separately from preferences.json."""
 
+import contextlib
 import json
 from pathlib import Path
 
@@ -14,9 +15,7 @@ def _is_valid_dir(path: str) -> bool:
     return resolve_dir(path) is not None
 
 
-LOAD_WARNING_MESSAGE = (
-    "App state file was corrupt and has been reset to defaults."
-)
+LOAD_WARNING_MESSAGE = "App state file was corrupt and has been reset to defaults."
 
 
 def _default_data() -> dict:
@@ -30,9 +29,7 @@ def _default_data() -> dict:
 
 
 def _desktop_path() -> str:
-    desktop = QStandardPaths.writableLocation(
-        QStandardPaths.StandardLocation.DesktopLocation
-    )
+    desktop = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation)
     if not str(desktop).strip():
         return str(Path.home())
     return str(desktop)
@@ -89,10 +86,8 @@ class AppState:
     def _reset_corrupt_file(self) -> None:
         self._load_warning = LOAD_WARNING_MESSAGE
         self._data = _default_data()
-        try:
+        with contextlib.suppress(OSError):
             self.save()
-        except OSError:
-            pass
 
     def remember_parent(self, dir_path: str) -> None:
         stripped = str(dir_path).strip()

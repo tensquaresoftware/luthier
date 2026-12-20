@@ -22,7 +22,7 @@ Complétez ce document pendant ou après vos essais UI, puis renvoyez-le (fichie
 **Chemin `preferences.json` utilisé pour le scénario 5 :**
 
 ```
-/Users/Guillaume/Library/Preferences/Luthier/preferences.json
+~/Library/Preferences/Luthier/preferences.json
 ```
 
 **Projet Luthier ouvert pour le scénario 2** (dossier avec `.luthier.json`) :
@@ -115,7 +115,7 @@ Le message "New project — defaults from Preferences" apparaît bien. Le rempla
 |-------|-----------------|---------|
 | Plugin type | Synthesizer | Synthesizer |
 | Formats | AU/VST3/Standalone | AU/VST3/Standalone |
-| Destination | /Users/Guillaume/Desktop | /Users/Guillaume/Desktop |
+| Destination | ~/Desktop | ~/Desktop |
 
 **Observations :**
 

@@ -45,13 +45,9 @@ def is_valid_accent_color(value: str) -> bool:
     return _canonical_hex(value) in _VALID_ACCENTS
 
 
-_INVALID_ACCENT_MESSAGE = (
-    "accentColor must be one of the twelve preset accent colours."
-)
+_INVALID_ACCENT_MESSAGE = "accentColor must be one of the twelve preset accent colours."
 
-ACCENT_COLOR_CORRECTED_MESSAGE = (
-    "Invalid accentColor in preferences.json — Magenta applied."
-)
+ACCENT_COLOR_CORRECTED_MESSAGE = "Invalid accentColor in preferences.json — Magenta applied."
 
 
 def validate_accent_color(value) -> tuple[bool, str]:

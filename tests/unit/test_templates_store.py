@@ -1,7 +1,5 @@
 """Unit tests for core.templates_store — override read/write/reset."""
 
-import pytest
-
 from core.project_generator import templates_dir
 from core.templates_store import (
     GITIGNORE_FILE,

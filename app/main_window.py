@@ -1,15 +1,15 @@
 """Main window: top tab bar, page stack, and dynamic action bar."""
 
+import contextlib
 import sys
-
-from PySide6.QtCore import QByteArray, QEvent, QTimer, QRect, Qt
-from PySide6.QtGui import QGuiApplication
 from pathlib import Path
 
+from PySide6.QtCore import QByteArray, QEvent, QRect, Qt, QTimer
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
+    QApplication,
     QFileDialog,
     QHBoxLayout,
-    QLabel,
     QMainWindow,
     QMessageBox,
     QPushButton,
@@ -19,25 +19,26 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.confirm import confirm_discard_unsaved, confirm_yes_no
 from app.pages.about import AboutPage
 from app.pages.preferences import PreferencesPage
 from app.pages.project import ProjectPage
 from app.pages.templates import TemplatesPage
-from app.confirm import confirm_discard_unsaved, confirm_yes_no
+from app.resources import app_icon
+from app.theme import apply_accent_theme
 from app.widgets.status_capsule import (
     BAR_MIN_HEIGHT,
+    ROW_SPACING,
     STATUS_BAR_MARGIN_LEFT,
     STATUS_BAR_MARGIN_RIGHT,
     STATUS_BAR_V_PAD,
-    ROW_SPACING,
     StatusCapsule,
     StatusMessageHeading,
     status_capsule_max_width,
 )
-from app.resources import app_icon
-from app.theme import apply_accent_theme
 from core import plugin_settings, templates_store
 from core.app_state import AppState
+from core.paths import normalize_portable_path, resolve_dir
 from core.preferences import Preferences
 from core.project_generator import (
     GENERATE_BLOCKED_MESSAGE,
@@ -47,7 +48,6 @@ from core.project_generator import (
     resolved_project_dir_for_spec,
     session_regenerate_eligible,
 )
-from core.paths import normalize_portable_path, resolve_dir
 from core.project_spec import ProjectSpec
 
 _TABS = ["Project", "Preferences", "Templates", "About"]
@@ -55,8 +55,8 @@ _PROJECT_TAB_INDEX = _TABS.index("Project")
 _PREFS_TAB_INDEX = _TABS.index("Preferences")
 _ABOUT_TAB_INDEX = _TABS.index("About")
 _MIN_WINDOW_WIDTH = 720
-# UltraWide HiDPI (1720×720 logical): reserve macOS menu bar (~30 px) and title bar
-# chrome (~32 px) so the client area and bottom action bar stay on screen.
+# UltraWide HiDPI 1720x720 logical needs room for the macOS menu bar
+# and title bar so the client area and action bar stay on screen.
 _MIN_WINDOW_HEIGHT = 720 - 30 - 32
 _IS_LINUX = sys.platform == "linux"
 
@@ -90,8 +90,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Luthier")
         self._prefs = prefs or Preferences(Preferences.default_path())
         self._prefs.ensure_initialized()
-        app = QGuiApplication.instance()
-        if app is not None:
+        app = QApplication.instance()
+        if isinstance(app, QApplication):
             apply_accent_theme(app, self._prefs.accent_color)
         self._app_state = AppState(AppState.default_path())
         self._app_state.load()
@@ -109,9 +109,7 @@ class MainWindow(QMainWindow):
         if not icon.isNull():
             self.setWindowIcon(icon)
         self.setMinimumSize(_MIN_WINDOW_WIDTH, _MIN_WINDOW_HEIGHT)
-        config_warnings = [
-            w for w in (self._prefs.load_warning, self._app_state.load_warning) if w
-        ]
+        config_warnings = [w for w in (self._prefs.load_warning, self._app_state.load_warning) if w]
         if self._generator.error:
             self._set_status(self._generator.error, ok=False)
         elif config_warnings:
@@ -154,8 +152,8 @@ class MainWindow(QMainWindow):
         self._apply_accent_theme(color)
 
     def _apply_accent_theme(self, color: str) -> None:
-        app = QGuiApplication.instance()
-        if app is not None:
+        app = QApplication.instance()
+        if isinstance(app, QApplication):
             apply_accent_theme(app, color)
         if self._status_text and self._status_ok:
             self._status._dismiss.set_tone(True)
@@ -243,18 +241,22 @@ class MainWindow(QMainWindow):
         return _make_button_bar([self._new_btn, self._generate_btn])
 
     def _prefs_buttons(self) -> QWidget:
-        return _make_button_bar([
-            _make_btn("Import Preferences…", "ActionButton", self._on_prefs_import),
-            _make_btn("Export Preferences…", "ActionButton", self._on_prefs_export),
-        ])
+        return _make_button_bar(
+            [
+                _make_btn("Import Preferences…", "ActionButton", self._on_prefs_import),
+                _make_btn("Export Preferences…", "ActionButton", self._on_prefs_export),
+            ]
+        )
 
     def _templates_buttons(self) -> QWidget:
         tp = self._templates_page
-        return _make_button_bar([
-            _make_btn("Load from file…", "ActionButton", tp.load_from_file),
-            _make_btn("Reset to default", "ActionButton", tp.reset_to_default),
-            _make_btn("Save override", "SaveButton", tp.save_override),
-        ])
+        return _make_button_bar(
+            [
+                _make_btn("Load from file…", "ActionButton", tp.load_from_file),
+                _make_btn("Reset to default", "ActionButton", tp.reset_to_default),
+                _make_btn("Save override", "SaveButton", tp.save_override),
+            ]
+        )
 
     def _refresh_generate_enabled(self, _valid: bool = False) -> None:
         ready = self._generator.error is None and self._project_page.is_valid()
@@ -272,15 +274,13 @@ class MainWindow(QMainWindow):
         geo = self.frameGeometry() if _IS_LINUX else self.geometry()
         self._app_state.set_window_rect(geo.x(), geo.y(), geo.width(), geo.height())
         if not _IS_LINUX:
-            encoded = QByteArray(self.saveGeometry()).toBase64().data().decode("ascii")
+            encoded = bytes(QByteArray(self.saveGeometry()).toBase64().data()).decode("ascii")
             self._app_state.set_window_geometry_b64(encoded)
 
     def _persist_geometry_to_disk(self) -> None:
         self._persist_window_geometry()
-        try:
+        with contextlib.suppress(OSError):
             self._app_state.save()
-        except OSError:
-            pass
 
     def _restore_window_geometry(self) -> None:
         if self._app_state.window_maximized():
@@ -290,9 +290,12 @@ class MainWindow(QMainWindow):
             self._restore_linux_window_rect()
             return
         encoded = self._app_state.window_geometry_b64()
-        if encoded and self.restoreGeometry(QByteArray.fromBase64(encoded.encode("ascii"))):
-            if self._current_geometry_is_usable():
-                return
+        if (
+            encoded
+            and self.restoreGeometry(QByteArray.fromBase64(encoded.encode("ascii")))
+            and self._current_geometry_is_usable()
+        ):
+            return
         rect = self._app_state.window_rect()
         if rect and self._rect_is_usable(rect):
             self.setGeometry(rect["x"], rect["y"], rect["width"], rect["height"])
@@ -402,18 +405,14 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event) -> None:
         self._geom_timer.stop()
         self._persist_window_geometry()
-        try:
+        with contextlib.suppress(OSError):
             self._app_state.save()
-        except OSError:
-            pass
         super().closeEvent(event)
 
     def _remember_prefs_profile_dir(self, path: str) -> None:
         self._app_state.remember_prefs_profile_dir(path)
-        try:
+        with contextlib.suppress(OSError):
             self._app_state.save()
-        except OSError:
-            pass
 
     def _on_prefs_import(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -491,13 +490,12 @@ class MainWindow(QMainWindow):
         self._run_generation(spec)
 
     def _on_create_new_project(self) -> None:
-        if self._project_page.is_dirty():
-            if not confirm_discard_unsaved(
-                self,
-                "Create New Project",
-                "The project form has unsaved changes. Discard them and start a new project?",
-            ):
-                return
+        if self._project_page.is_dirty() and not confirm_discard_unsaved(
+            self,
+            "Create New Project",
+            "The project form has unsaved changes. Discard them and start a new project?",
+        ):
+            return
         self._project_page.reset(self._form_defaults())
         self._set_status("New project — defaults from Preferences.", ok=True)
 

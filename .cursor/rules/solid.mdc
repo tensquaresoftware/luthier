@@ -24,6 +24,6 @@ Cinq principes. Pas de faux linter « score SOLID ».
 ## Revue
 
 - Revue : **couches / DIP** (`core/` ↛ `app/`, voir `layers.mdc`) et **taille de fichier** (~400 lignes utiles, cible d’atelier Python).
-- Luthier n’a pas encore de porte pack. Ne pas inventer `Scripts/quality/` ni un score SOLID.
+- Porte pack : `scripts/quality/`. Pas de score SOLID.
 - **OCP / LSP / ISP** : surtout en revue, pas en score automatique.
 - SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.

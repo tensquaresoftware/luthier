@@ -29,15 +29,13 @@ Ligne vide entre groupes. Pas de `from module import *`. Pas de chemin machine. 
 
 ## Annotations et types
 
-Cible pack : fonctions publiques annotées ; pyright dès le jour 0.
+Fonctions publiques annotées. pyright est dans le lock (`pyright==1.1.414`), mode `standard`, `pythonVersion = "3.11"`. Ne pas passer en `basic`. Ne pas exclure `tests/` ni `app/`.
 
-État réel aujourd’hui : annotations minimales dans l’arbre ; pas de pyright ; pas de `pyproject.toml`. **Ne pas annoter tout l’arbre dans un ticket de règle.** Le **diff neuf** suit cette règle : paramètres et retour des fonctions publiques annotés. Ne pas exiger un remodelage d’annotations de tout l’arbre.
+Le **diff neuf** annote paramètres et retour des fonctions publiques. Une erreur pyright dans le diff se corrige dans le ticket.
 
 Plancher public : Python 3.11. Machine mainteneur : 3.14.
 
 `from __future__ import annotations` seulement si le plancher 3.11 l’exige pour une syntaxe déjà choisie ; ne pas s’en servir pour reporter le typage.
-
-pyright viendra avec le lot portes. Ne pas l’inventer ici.
 
 ## I/O et encodage
 
@@ -45,6 +43,4 @@ Fichiers texte : `encoding="utf-8"`. `pathlib.Path` plutôt que des chemins conc
 
 ## Format
 
-Cible pack : `ruff format`, longueur de ligne dans `pyproject.toml`.
-
-État réel : pas de ruff, pas de `pyproject.toml`. Suivre le style déjà présent dans le fichier touché. Ne pas introduire ruff tant que le lot portes n’est pas demandé.
+`ruff format` et `ruff check` (`ruff==0.17.8`), longueur de ligne dans `pyproject.toml`. ruff ne formate et ne lint que le Python produit. Exclusions : `_bmad-output/`, `docs/`, `templates/`, `dist/`, `.venv/`, `scripts/quality/`. `scripts/blanken-qa-procedure.py` reste dans le périmètre. Ne pas reformater le Markdown.

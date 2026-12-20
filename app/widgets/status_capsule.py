@@ -1,20 +1,27 @@
 """Centred status capsule with single-line message and dismiss control."""
 
-from PySide6.QtCore import QByteArray, QPointF, QRectF, Qt, Signal, QVariantAnimation
-from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QColor, QMouseEvent, QPainter, QPen
+from PySide6.QtCore import QByteArray, QPointF, QRectF, Qt, QVariantAnimation, Signal
+from PySide6.QtGui import (
+    QAccessible,
+    QAccessibleAnnouncementEvent,
+    QColor,
+    QMouseEvent,
+    QPainter,
+    QPen,
+)
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QWidget
 
 from app.qss import repolish
 from app.theme import Palette
 
-BADGE_HEIGHT = 20                                              # matches #SavedIndicator
-STATUS_BAR_V_PAD = 10                                          # vertical padding each side in StatusBar
+BADGE_HEIGHT = 20  # matches #SavedIndicator
+STATUS_BAR_V_PAD = 10  # vertical padding each side in StatusBar
 BAR_MIN_HEIGHT = BADGE_HEIGHT + STATUS_BAR_V_PAD * 2
-FIELD_LABEL_WIDTH = 150                                          # matches form field labels
-STATUS_BAR_MARGIN_LEFT = 24                                    # matches Project / Preferences pages
+FIELD_LABEL_WIDTH = 150  # matches form field labels
+STATUS_BAR_MARGIN_LEFT = 24  # matches Project / Preferences pages
 STATUS_BAR_MARGIN_RIGHT = 16
-ROW_SPACING = 8                                                # label column → content (Choose… gap)
+ROW_SPACING = 8  # label column → content (Choose… gap)
 _PENDING_MSG_COLOR = "#ffffff"
 _PENDING_MSG_ICON_SIZE = 16
 _PENDING_MSG_ICON_OFFSET_X = 5
@@ -28,7 +35,7 @@ _LUCIDE_MESSAGE_SQUARE_TEXT_SVG = (
     '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5'
     'a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>'
     '<path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/>'
-    '</svg>'
+    "</svg>"
 )
 _pending_msg_icon_renderer: QSvgRenderer | None = None
 
@@ -44,12 +51,7 @@ def status_capsule_max_width(bar_width: int) -> int:
     """Width available for the pill after heading column and margins."""
     if bar_width <= 0:
         return 0
-    used = (
-        STATUS_BAR_MARGIN_LEFT
-        + FIELD_LABEL_WIDTH
-        + ROW_SPACING
-        + STATUS_BAR_MARGIN_RIGHT
-    )
+    used = STATUS_BAR_MARGIN_LEFT + FIELD_LABEL_WIDTH + ROW_SPACING + STATUS_BAR_MARGIN_RIGHT
     return max(120, bar_width - used)
 
 
@@ -245,7 +247,10 @@ class StatusCapsule(QFrame):
         self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(
-            _PAD_LEFT, 0, _PAD_RIGHT + _DISMISS_SIZE + _TEXT_GAP, 0,
+            _PAD_LEFT,
+            0,
+            _PAD_RIGHT + _DISMISS_SIZE + _TEXT_GAP,
+            0,
         )
         layout.setSpacing(0)
         self._label = QLabel("")

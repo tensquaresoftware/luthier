@@ -38,22 +38,21 @@ Le métier reste dans le dépôt. `rules/` local reste gitignoré ; la source ve
 
 ## Fin de tâche de code
 
-Depuis la racine, venv actif ou `.venv` présent :
+Depuis la racine, venv installé depuis le lock :
 
 ```bash
-.venv/bin/pytest
+bash scripts/quality/run_quality_gate.sh
 ```
 
-Tests pytest déjà là (`tests/`). UI et PyInstaller restent manuels ou smoke.
-
-Pas encore de porte pack. Pas de `Scripts/quality/run_quality_gate.sh`, pas de `quality-gate.json`, pas de ruff, pas de pyright. Ne pas inventer `Scripts/` : le dossier produit existant est `scripts/`.
+Le dossier portes est `scripts/quality/` (minuscules). Ne pas créer `Scripts/`. UI et PyInstaller restent manuels ou smoke.
 
 ## Environnement
 
 - `.venv/` hors Git
-- Install actuelle : `pip install -r requirements-dev.txt`
+- Install : `python -m pip install -r requirements.lock`
+- `.python-version` = `3.14` ; `pyproject.toml` : `requires-python = ">=3.11"`
 - Plancher public : Python 3.11. Machine mainteneur : 3.14
-- Pas encore de lock, pas de `.python-version`, pas de `pyproject.toml` — cible pack, hors des règles
+- `requirements.txt` / `requirements-dev.txt` restent des contraintes humaines ; le clone reproductible passe par le lock
 - Pas de chemin machine commité
 - Qt / PySide6 / PyInstaller : notes produit, pas le défaut du scaffold pack
 

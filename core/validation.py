@@ -11,9 +11,7 @@ import string
 ValidationResult = tuple[bool, str]
 
 _PROJECT_NAME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_-]*$")
-_DISPLAY_NAME_CHARS = set(
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_"
-)
+_DISPLAY_NAME_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_")
 _MANUFACTURER_CODE_RE = re.compile(r"^[A-Z][a-z]{3}$")
 _PLUGIN_CODE_RE = re.compile(r"^[A-Z][a-z0-9]{3}$")
 _RESERVED_PLUGIN_CODE = "DEMO"

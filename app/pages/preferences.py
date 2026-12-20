@@ -4,7 +4,7 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from app.pages.artefacts import ArtefactsSection
@@ -22,26 +22,44 @@ from core.preferences import Preferences, validate_profile
 
 def _identity_specs(prefs: Preferences) -> list[FieldSpec]:
     return [
-        FieldSpec("manufacturer", "Manufacturer",
-                  validation.validate_manufacturer_name,
-                  default=prefs.get("manufacturer")),
-        FieldSpec("manufacturerCode", "Manufacturer code",
-                  validation.validate_manufacturer_code,
-                  default=prefs.get("manufacturerCode"),
-                  generator=validation.generate_manufacturer_code),
-        FieldSpec("pluginCode", "Plugin code",
-                  validation.validate_plugin_code,
-                  default=prefs.get("pluginCode"),
-                  generator=validation.generate_plugin_code),
-        FieldSpec("companyCopyright", "Copyright",
-                  validation.validate_optional,
-                  default=prefs.get("companyCopyright")),
-        FieldSpec("companyWebsite", "Website",
-                  validation.validate_optional,
-                  default=prefs.get("companyWebsite")),
-        FieldSpec("companyEmail", "E-mail",
-                  validation.validate_optional,
-                  default=prefs.get("companyEmail")),
+        FieldSpec(
+            "manufacturer",
+            "Manufacturer",
+            validation.validate_manufacturer_name,
+            default=_pref_text(prefs, "manufacturer"),
+        ),
+        FieldSpec(
+            "manufacturerCode",
+            "Manufacturer code",
+            validation.validate_manufacturer_code,
+            default=_pref_text(prefs, "manufacturerCode"),
+            generator=validation.generate_manufacturer_code,
+        ),
+        FieldSpec(
+            "pluginCode",
+            "Plugin code",
+            validation.validate_plugin_code,
+            default=_pref_text(prefs, "pluginCode"),
+            generator=validation.generate_plugin_code,
+        ),
+        FieldSpec(
+            "companyCopyright",
+            "Copyright",
+            validation.validate_optional,
+            default=_pref_text(prefs, "companyCopyright"),
+        ),
+        FieldSpec(
+            "companyWebsite",
+            "Website",
+            validation.validate_optional,
+            default=_pref_text(prefs, "companyWebsite"),
+        ),
+        FieldSpec(
+            "companyEmail",
+            "E-mail",
+            validation.validate_optional,
+            default=_pref_text(prefs, "companyEmail"),
+        ),
     ]
 
 
@@ -63,15 +81,11 @@ class PreferencesPage(QWidget):
         super().__init__()
         self._prefs = prefs
         self._identity = ValidatedForm(_identity_specs(prefs))
-        self._workspace = WorkspaceSection(
-            prefs, folder_start_resolver=folder_start_resolver
-        )
+        self._workspace = WorkspaceSection(prefs, folder_start_resolver=folder_start_resolver)
         self._plugin_type = PluginTypePage()
         self._formats = FormatsPage()
         self._compilation = CompilationSection()
-        self._artefacts = ArtefactsSection(
-            prefs, folder_start_resolver=folder_start_resolver
-        )
+        self._artefacts = ArtefactsSection(prefs, folder_start_resolver=folder_start_resolver)
         self._accent = AccentColorSection(prefs.accent_color)
         self._reload_guard = False
         self._build_ui()
@@ -124,9 +138,7 @@ class PreferencesPage(QWidget):
             return False, "Fix the invalid fields before exporting preferences."
         profile = self._collect_profile()
         try:
-            Path(path).write_text(
-                json.dumps(profile, indent=2), encoding="utf-8"
-            )
+            Path(path).write_text(json.dumps(profile, indent=2), encoding="utf-8")
         except OSError as error:
             return False, f"Could not write file: {error}"
         return True, ""
@@ -184,7 +196,11 @@ class PreferencesPage(QWidget):
         for target in targets:
             if hasattr(target, "is_saved_sender") and target.is_saved_sender(sender):
                 if hasattr(target, "flash_saved"):
-                    if target is self._compilation or target is self._workspace or target is self._artefacts:
+                    if (
+                        target is self._compilation
+                        or target is self._workspace
+                        or target is self._artefacts
+                    ):
                         target.flash_saved(sender)
                     else:
                         target.flash_saved()

@@ -46,8 +46,8 @@
 - [x] **1.0.0** build installed (same type on all three OS if possible: standalone app **or** from sources).
 - [x] **JUCE** installed locally; note the path.
 
-- macOS: /Volumes/Guillaume/Dev/SDKs/JUCE
-- Windows: C:/Users/Guillaume/Dev/SDKs/JUCE
+- macOS: /opt/sdks/JUCE-8
+- Windows: C:/sdks/JUCE-8
 - Linux: /home/guillaume/Dev/SDKs/JUCE
 
 - [x] Working folder for test projects (e.g. Desktop, `Téléchargements`, or `été 2026` folder — to validate accents).

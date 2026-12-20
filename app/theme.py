@@ -3,17 +3,21 @@
 from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import QApplication
 
 from core.accent_colors import DEFAULT_ACCENT_COLOR, normalize_accent_color
 
-_CHECK_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
-              '<path d="M3.5 8.4 L6.6 11.4 L12.5 4.8" fill="none" stroke="{color}" '
-              'stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+_CHECK_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+    '<path d="M3.5 8.4 L6.6 11.4 L12.5 4.8" fill="none" stroke="{color}" '
+    'stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
 
-_CARET_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">'
-              '<path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="{color}" '
-              'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+_CARET_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">'
+    '<path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="{color}" '
+    'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
 
 _current_accent = DEFAULT_ACCENT_COLOR
 
@@ -30,7 +34,7 @@ def set_accent_color(color: str) -> str:
     return _current_accent
 
 
-def apply_accent_theme(app: QGuiApplication, color: str) -> str:
+def apply_accent_theme(app: QApplication, color: str) -> str:
     """Update accent colour and re-apply the global stylesheet."""
     normalized = set_accent_color(color)
     app.setStyleSheet(build_stylesheet())
@@ -39,14 +43,14 @@ def apply_accent_theme(app: QGuiApplication, color: str) -> str:
 
 def _lighten(color: str, amount: float) -> str:
     """Mix a hex colour toward white by `amount` (0..1)."""
-    channels = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+    channels = (int(color[i : i + 2], 16) for i in (1, 3, 5))
     mixed = (round(c + (255 - c) * amount) for c in channels)
     return "#" + "".join(f"{value:02X}" for value in mixed)
 
 
 def _darken(color: str, amount: float) -> str:
     """Mix a hex colour toward black by `amount` (0..1)."""
-    channels = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+    channels = (int(color[i : i + 2], 16) for i in (1, 3, 5))
     mixed = (round(c * (1.0 - amount)) for c in channels)
     return "#" + "".join(f"{value:02X}" for value in mixed)
 
@@ -54,8 +58,9 @@ def _darken(color: str, amount: float) -> str:
 def _blend(color_a: str, color_b: str, ratio: float) -> str:
     """Blend color_a toward color_b; ratio 0 keeps a, 1 returns b."""
     pairs = zip(
-        (int(color_a[i: i + 2], 16) for i in (1, 3, 5)),
-        (int(color_b[i: i + 2], 16) for i in (1, 3, 5)),
+        (int(color_a[i : i + 2], 16) for i in (1, 3, 5)),
+        (int(color_b[i : i + 2], 16) for i in (1, 3, 5)),
+        strict=True,
     )
     return "#" + "".join(f"{round(a + (b - a) * ratio):02X}" for a, b in pairs)
 
@@ -104,7 +109,6 @@ def build_stylesheet() -> str:
     accent = p.ACCENT()
     primary = p.PRIMARY()
     primary_hover = p.PRIMARY_HOVER()
-    primary_dark = p.PRIMARY_DARK()
     accent_muted = _blend(accent, p.TEXT_DIM, 0.55)
     check = _icon_url("check.svg", _CHECK_SVG, accent)
     check_disabled = _icon_url("check-disabled.svg", _CHECK_SVG, accent_muted)

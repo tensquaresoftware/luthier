@@ -2,16 +2,72 @@
 
 import re
 
-from PySide6.QtGui import QColor, QFont, QSyntaxHighlighter, QTextCharFormat
+from PySide6.QtGui import QColor, QSyntaxHighlighter, QTextCharFormat
 
-_KEYWORDS = (
-    "alignas alignof and auto bool break case catch char class const constexpr "
-    "continue default delete do double else enum explicit extern false float for "
-    "friend goto if inline int long mutable namespace new noexcept nullptr operator "
-    "override final private protected public return short signed sizeof static struct "
-    "switch template this throw true try typedef typename union unsigned using virtual "
-    "void volatile while"
-).split()
+_KEYWORDS = [
+    "alignas",
+    "alignof",
+    "and",
+    "auto",
+    "bool",
+    "break",
+    "case",
+    "catch",
+    "char",
+    "class",
+    "const",
+    "constexpr",
+    "continue",
+    "default",
+    "delete",
+    "do",
+    "double",
+    "else",
+    "enum",
+    "explicit",
+    "extern",
+    "false",
+    "float",
+    "for",
+    "friend",
+    "goto",
+    "if",
+    "inline",
+    "int",
+    "long",
+    "mutable",
+    "namespace",
+    "new",
+    "noexcept",
+    "nullptr",
+    "operator",
+    "override",
+    "final",
+    "private",
+    "protected",
+    "public",
+    "return",
+    "short",
+    "signed",
+    "sizeof",
+    "static",
+    "struct",
+    "switch",
+    "template",
+    "this",
+    "throw",
+    "true",
+    "try",
+    "typedef",
+    "typename",
+    "union",
+    "unsigned",
+    "using",
+    "virtual",
+    "void",
+    "volatile",
+    "while",
+]
 
 
 def _fmt(color: str, italic: bool = False) -> QTextCharFormat:

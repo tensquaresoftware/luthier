@@ -9,7 +9,7 @@ from core.paths import (
 
 
 def test_normalize_portable_path_forward_slashes_windows():
-    assert normalize_portable_path(r"C:\Users\dev\JUCE") == "C:/Users/dev/JUCE"
+    assert normalize_portable_path(r"C:\Example\dev\JUCE") == "C:/Example/dev/JUCE"
 
 
 def test_normalize_portable_path_strips_and_preserves_unix():

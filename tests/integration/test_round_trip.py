@@ -87,16 +87,16 @@ def test_juce_dir_written_to_sidecar(tmp_path):
 def test_generated_cmake_uses_per_os_juce_workspace(tmp_path):
     spec = make_spec(
         tmp_path,
-        juce_dir_windows="C:/Users/Guillaume/Dev/SDKs/JUCE-8",
-        juce_dir_macos="/Volumes/Guillaume/Dev/SDKs/JUCE-8",
-        juce_dir_linux="/home/guillaume/Dev/SDKs/JUCE-8",
+        juce_dir_windows="C:/sdks/JUCE-8",
+        juce_dir_macos="/opt/sdks/JUCE-8",
+        juce_dir_linux="/home/you/Dev/SDKs/JUCE-8",
     )
     project_dir, _ = generate_project(tmp_path, spec=spec)
     cmake = (project_dir / "CMakeLists.txt").read_text(encoding="utf-8")
-    assert 'set(JUCE_DIR_WINDOWS "C:/Users/Guillaume/Dev/SDKs/JUCE-8")' in cmake
-    assert 'set(JUCE_DIR_MACOS   "/Volumes/Guillaume/Dev/SDKs/JUCE-8")' in cmake
-    assert 'set(JUCE_DIR_LINUX   "/home/guillaume/Dev/SDKs/JUCE-8")' in cmake
-    assert 'set(JUCE_DIR "/Volumes' not in cmake
+    assert 'set(JUCE_DIR_WINDOWS "C:/sdks/JUCE-8")' in cmake
+    assert 'set(JUCE_DIR_MACOS   "/opt/sdks/JUCE-8")' in cmake
+    assert 'set(JUCE_DIR_LINUX   "/home/you/Dev/SDKs/JUCE-8")' in cmake
+    assert 'set(JUCE_DIR "/opt' not in cmake
 
 
 def test_matrix_control_midi_output_in_cmake(tmp_path):
@@ -203,9 +203,7 @@ def test_session_regenerate_updates_characteristics(tmp_path):
         ),
     ],
 )
-def test_scaffold_cmake_flags_match_plugin_type_preset(
-    tmp_path, plugin_type, cmake_flags
-):
+def test_scaffold_cmake_flags_match_plugin_type_preset(tmp_path, plugin_type, cmake_flags):
     chars = preset_characteristics(plugin_type)
     spec = make_spec(
         tmp_path,
@@ -217,4 +215,3 @@ def test_scaffold_cmake_flags_match_plugin_type_preset(
     cmake = (project_dir / "CMakeLists.txt").read_text(encoding="utf-8")
     for flag in cmake_flags:
         assert flag in cmake
-

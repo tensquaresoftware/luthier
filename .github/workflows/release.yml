@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  checks: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -17,7 +18,7 @@ jobs:
   validate-tag:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Validate semver tag and app version
         shell: bash
@@ -38,8 +39,65 @@ jobs:
           fi
           echo "Release version: $TAG"
 
+  require-ci-success:
+    name: require-ci-success
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Require green ci-success on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONCLUSION="$(
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs" \
+              --jq '[.check_runs[] | select(.name=="ci-success")] | sort_by(.completed_at) | last | .conclusion // empty'
+          )"
+          echo "ci-success conclusion=${CONCLUSION}"
+          if [ "${CONCLUSION}" != "success" ]; then
+            echo "Release blocked: ci-success is not green on this commit."
+            exit 1
+          fi
+
+  replay-tests:
+    name: replay-tests
+    needs: [require-ci-success]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up floor Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Qt runtime dependencies (Linux)
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3
+
+      - name: Install lock and replay ruff, pyright, pytest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.lock
+          .venv/bin/python -m ruff check . --exclude scripts/quality
+          .venv/bin/python -m ruff format --check . --exclude scripts/quality
+          .venv/bin/python -m pyright
+          .venv/bin/python -m pytest
+
   build:
-    needs: validate-tag
+    needs: [validate-tag, require-ci-success, replay-tests]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -56,7 +114,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
       VERSION: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v5
         with:
@@ -72,13 +130,13 @@ jobs:
         shell: bash
         run: |
           python -m venv .venv
-          if [[ "${{ matrix.os }}" == windows-* ]]; then
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
             PY=".venv/Scripts/python"
           else
             PY=".venv/bin/python"
           fi
           "$PY" -m pip install --upgrade pip
-          "$PY" -m pip install -r requirements-dev.txt
+          "$PY" -m pip install -r requirements.lock
           "$PY" publish/build-dist.py
           "$PY" publish/prepare-release.py --version "$VERSION" --force pack
 
@@ -100,14 +158,35 @@ jobs:
           retention-days: 7
 
   publish:
-    needs: build
+    needs: [validate-tag, require-ci-success, replay-tests, build]
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      checks: read
     env:
       VERSION: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Required release legs passed
+        env:
+          VALIDATE_TAG: ${{ needs.validate-tag.result }}
+          REQUIRE_CI: ${{ needs.require-ci-success.result }}
+          REPLAY: ${{ needs.replay-tests.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          echo "validate-tag=${VALIDATE_TAG}"
+          echo "require-ci-success=${REQUIRE_CI}"
+          echo "replay-tests=${REPLAY}"
+          echo "build=${BUILD}"
+          if [ "${VALIDATE_TAG}" != "success" ] || [ "${REQUIRE_CI}" != "success" ] \
+            || [ "${REPLAY}" != "success" ] || [ "${BUILD}" != "success" ]; then
+            echo "Release blocked: a required job did not succeed."
+            exit 1
+          fi
+          echo "Required release legs passed."
+
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v5
         with:

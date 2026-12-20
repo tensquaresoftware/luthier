@@ -1,13 +1,15 @@
 """Write a generated project tree from the template files."""
 
+import contextlib
 import json
 import os
 import shutil
 import stat
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Optional, TypeVar
+from typing import TypeVar
 
 from core import rendering
 from core.project_spec import ProjectSpec
@@ -37,11 +39,7 @@ def _retry_on_sharing_violation(
             return func()
         except OSError as exc:
             last = exc
-            if (
-                sys.platform == "win32"
-                and _is_sharing_violation(exc)
-                and attempt + 1 < attempts
-            ):
+            if sys.platform == "win32" and _is_sharing_violation(exc) and attempt + 1 < attempts:
                 time.sleep(base_delay * (2**attempt))
                 continue
             raise
@@ -96,10 +94,8 @@ def _swap_project_tree(project: Path, tmp: Path, stash: Path) -> None:
             _rename_path(stash, project)
         raise
     if stash.exists():
-        try:
+        with contextlib.suppress(OSError):
             _robust_rmtree(stash)
-        except OSError:
-            pass
 
 
 _RENDERED = (
@@ -129,7 +125,7 @@ _VERBATIM = (
 class ProjectWriter:
     """Renders and writes every project file into the destination directory."""
 
-    def __init__(self, templates_dir: Path, project_dir: Path, overrides: Optional[Path] = None):
+    def __init__(self, templates_dir: Path, project_dir: Path, overrides: Path | None = None):
         self._templates = templates_dir
         self._project = project_dir
         self._overrides = overrides
@@ -181,7 +177,7 @@ class ProjectWriter:
         source = self._override_for(relative) or self._templates / relative
         return source.read_text(encoding="utf-8")
 
-    def _override_for(self, relative: str) -> Optional[Path]:
+    def _override_for(self, relative: str) -> Path | None:
         if not self._overrides:
             return None
         if relative in _TOKENIZED:

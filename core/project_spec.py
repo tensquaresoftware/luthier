@@ -195,9 +195,7 @@ class ProjectSpec:
             needs_midi_output=_coerce_bool(d.get("needsMidiOutput"), False),
             is_synth=_coerce_bool(d.get("isSynth"), True),
             is_midi_effect=_coerce_bool(d.get("isMidiEffect"), False),
-            editor_wants_keyboard_focus=_coerce_bool(
-                d.get("editorWantsKeyboardFocus"), False
-            ),
+            editor_wants_keyboard_focus=_coerce_bool(d.get("editorWantsKeyboardFocus"), False),
             plugin_description=d.get("pluginDescription", ""),
             audio_io_preset=normalize_audio_io_preset(d.get("audioIoPreset", "stereo")),
             vst_num_midi_ins=clamp_midi_count(d.get("vstNumMidiIns"), 16),

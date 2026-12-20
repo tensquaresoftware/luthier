@@ -92,7 +92,7 @@ All validators return `ValidationResult = tuple[bool, str]`. Private helpers `_o
 | `validate_manufacturer_name` | `"Acme Corp"` | `"   "` | **invalid** |
 | `validate_manufacturer_code` | `"Abcd"` (4 alpha) | `"abc"`, `"Ab12"` | **invalid** |
 | `validate_plugin_code` | `"Mypl"`, `"1234"` | `"abc"`, `"toolong"` | **invalid** |
-| `validate_destination` | `"/Users/dev/out"` | `"/café/path"` (accent) | **invalid** — required |
+| `validate_destination` | `"/home/you/out"` | `"/café/path"` (accent) | **invalid** — required |
 | `validate_optional_path` | `""`, `"/valid"` | `"/café"` | **valid** when empty |
 | `validate_optional` | any string | N/A | **valid** always |
 

@@ -20,8 +20,10 @@ def test_atomic_write_leaves_original_unchanged_on_replace_failure(tmp_path):
     path = tmp_path / "config.json"
     path.write_text('{"original": true}', encoding="utf-8")
     original = path.read_bytes()
-    with patch.object(Path, "replace", side_effect=OSError("simulated crash")):
-        with pytest.raises(OSError, match="simulated crash"):
-            atomic_write_text(path, '{"new": false}')
+    with (
+        patch.object(Path, "replace", side_effect=OSError("simulated crash")),
+        pytest.raises(OSError, match="simulated crash"),
+    ):
+        atomic_write_text(path, '{"new": false}')
     assert path.read_bytes() == original
     assert not (tmp_path / "config.json.tmp").exists()

@@ -3,6 +3,7 @@
 from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
+
 from app.widgets.validated_field import _LABEL_WIDTH
 from core.accent_colors import ACCENT_PRESETS, normalize_accent_color
 

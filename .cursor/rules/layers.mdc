@@ -25,7 +25,7 @@ La logique reste testable sans display. L’UI orchestre et affiche. Le métier 
 
 Exception seulement si **toutes** ces conditions tiennent :
 
-1. elle est documentée dans le dépôt produit (README ou note d’architecture) **et**, plus tard, listée dans `quality-gate.json` → `qt_allow_files`
+1. elle est documentée dans le dépôt produit (README ou note d’architecture) **et** listée dans `quality-gate.json` → `qt_allow_files`
 2. l’import reste sans widgets (`QtWidgets`, `QWidget`, sous-classes de widgets)
 3. la logique n’importe toujours pas `app/`
 
@@ -41,8 +41,8 @@ Fichiers concernés aujourd’hui :
 
 Aucun `QWidget` dans `core/`. `docs/dev/architecture.md` documente déjà AD-8 et cet usage de `QStandardPaths`.
 
-`qt_allow_files` viendra avec la porte. Ne pas inventer `quality-gate.json` tant que la porte n’existe pas.
+`quality-gate.json` liste ces trois fichiers dans `qt_allow_files`.
 
 ## Porte
 
-Pas encore de `Scripts/quality/check_logic_imports.py` ni de `quality-gate.json`. En revue : un fichier `core/` ne doit pas importer `app/`, ni un widget Qt, ni Qt hors des trois fichiers ci-dessus. Ne pas inventer la porte.
+`python3 scripts/quality/check_logic_imports.py --all`. Un fichier `core/` ne doit pas importer `app/`, ni un widget Qt, ni Qt hors des trois fichiers ci-dessus.

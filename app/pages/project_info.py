@@ -1,6 +1,6 @@
 """Project Info page: technical/display names, version, manufacturer, codes."""
 
-from typing import Callable
+from collections.abc import Callable
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
@@ -11,36 +11,73 @@ from app.widgets.validated_form import ValidatedForm
 from core import validation
 
 
-def _field_specs(defaults: dict) -> list[FieldSpec]:
+def _identity_field_specs(defaults: dict) -> list[FieldSpec]:
     manufacturer = defaults.get("manufacturerName", defaults.get("manufacturer", ""))
     return [
-        FieldSpec("projectName", "Project name *",
-                  validation.validate_project_name, placeholder="NewPlugin"),
-        FieldSpec("projectDisplayName", "Display name",
-                  validation.validate_display_name, placeholder="optional"),
-        FieldSpec("projectVersion", "Version *",
-                  validation.validate_version, default="1.0.0"),
-        FieldSpec("manufacturerName", "Manufacturer *",
-                  validation.validate_manufacturer_name,
-                  default=manufacturer),
-        FieldSpec("companyCopyright", "Copyright",
-                  validation.validate_optional, placeholder="optional",
-                  default=defaults.get("companyCopyright", "")),
-        FieldSpec("companyWebsite", "Website",
-                  validation.validate_optional, placeholder="optional",
-                  default=defaults.get("companyWebsite", "")),
-        FieldSpec("companyEmail", "E-mail",
-                  validation.validate_optional, placeholder="optional",
-                  default=defaults.get("companyEmail", "")),
-        FieldSpec("manufacturerCode", "Manufacturer code *",
-                  validation.validate_manufacturer_code,
-                  default=defaults.get("manufacturerCode", ""),
-                  generator=validation.generate_manufacturer_code),
-        FieldSpec("pluginCode", "Plugin code *",
-                  validation.validate_plugin_code,
-                  default=defaults.get("pluginCode", ""),
-                  generator=validation.generate_plugin_code),
+        FieldSpec(
+            "projectName",
+            "Project name *",
+            validation.validate_project_name,
+            placeholder="NewPlugin",
+        ),
+        FieldSpec(
+            "projectDisplayName",
+            "Display name",
+            validation.validate_display_name,
+            placeholder="optional",
+        ),
+        FieldSpec("projectVersion", "Version *", validation.validate_version, default="1.0.0"),
+        FieldSpec(
+            "manufacturerName",
+            "Manufacturer *",
+            validation.validate_manufacturer_name,
+            default=manufacturer,
+        ),
     ]
+
+
+def _company_field_specs(defaults: dict) -> list[FieldSpec]:
+    return [
+        FieldSpec(
+            "companyCopyright",
+            "Copyright",
+            validation.validate_optional,
+            placeholder="optional",
+            default=defaults.get("companyCopyright", ""),
+        ),
+        FieldSpec(
+            "companyWebsite",
+            "Website",
+            validation.validate_optional,
+            placeholder="optional",
+            default=defaults.get("companyWebsite", ""),
+        ),
+        FieldSpec(
+            "companyEmail",
+            "E-mail",
+            validation.validate_optional,
+            placeholder="optional",
+            default=defaults.get("companyEmail", ""),
+        ),
+        FieldSpec(
+            "manufacturerCode",
+            "Manufacturer code *",
+            validation.validate_manufacturer_code,
+            default=defaults.get("manufacturerCode", ""),
+            generator=validation.generate_manufacturer_code,
+        ),
+        FieldSpec(
+            "pluginCode",
+            "Plugin code *",
+            validation.validate_plugin_code,
+            default=defaults.get("pluginCode", ""),
+            generator=validation.generate_plugin_code,
+        ),
+    ]
+
+
+def _field_specs(defaults: dict) -> list[FieldSpec]:
+    return _identity_field_specs(defaults) + _company_field_specs(defaults)
 
 
 class ProjectInfoPage(QWidget):

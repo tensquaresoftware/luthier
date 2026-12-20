@@ -32,9 +32,7 @@ class ElidedLineEdit(QLineEdit):
     def _contents_rect(self):
         option = QStyleOptionFrame()
         self.initStyleOption(option)
-        return self.style().subElementRect(
-            QStyle.SubElement.SE_LineEditContents, option, self
-        )
+        return self.style().subElementRect(QStyle.SubElement.SE_LineEditContents, option, self)
 
     def _should_elide(self) -> bool:
         text = self.text()

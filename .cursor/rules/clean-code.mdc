@@ -10,7 +10,7 @@ Les principes et les idéaux Martin sont dans le socle commun (`clean-code-princ
 
 ## Plafonds d’atelier (réglages projet, pas Martin)
 
-Cibles de revue sur le **diff**. Luthier n’a pas encore de porte pack ni `Scripts/quality/lint_touched.py`. Ne pas inventer cette porte.
+Cibles de revue sur le **diff**. Porte : `scripts/quality/lint_touched.py` via `bash scripts/quality/run_quality_gate.sh`. En `--all`, les métriques restent diagnostic.
 
 | Métrique | Plafond |
 |----------|---------|
@@ -23,7 +23,7 @@ Cibles de revue sur le **diff**. Luthier n’a pas encore de porte pack ni `Scri
 
 200 lignes = cible de lecture, pas une porte. Ne pas attribuer 40 / 50 / 10 / 400 à Martin. L’IA n’assouplit pas. Ne pas revenir au régime Luthier 15 lignes / complexité < 5.
 
-Ne pas coller lizard C++. La future porte Python sera un script mince (`ast`) ; ruff `C901` pourra diagnostiquer, il ne remplacera pas la porte diff. Ni ruff ni la porte ne sont dans l’arbre aujourd’hui.
+Ne pas coller lizard C++. La porte Python est un script mince (`ast`) ; ruff `C901` peut diagnostiquer, il ne remplace pas la porte diff.
 
 ## Boy Scout
 
@@ -43,4 +43,4 @@ Revue (pas de linter d’acteurs) : si le module touché gagne une nouvelle rais
 
 ## Fin de tâche
 
-`.venv/bin/pytest` dans le venv. Ne pas inventer `Scripts/quality/run_quality_gate.sh`. Si pytest échoue : corriger le finding, pas un redesign hors ticket.
+`bash scripts/quality/run_quality_gate.sh` depuis la racine. Si une porte échoue : corriger le finding, pas un redesign hors ticket.

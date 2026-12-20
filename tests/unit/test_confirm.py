@@ -1,5 +1,7 @@
 """Tests for themed confirmation dialogs."""
 
+from unittest.mock import Mock
+
 from app.confirm import confirm_discard_unsaved
 
 
@@ -11,7 +13,7 @@ def test_confirm_discard_unsaved_delegates_to_confirm_yes_no(monkeypatch):
         return True
 
     monkeypatch.setattr("app.confirm.confirm_yes_no", fake_confirm_yes_no)
-    assert confirm_discard_unsaved(None, "Title", "Message") is True
+    assert confirm_discard_unsaved(Mock(), "Title", "Message") is True
     assert calls == [
         (
             "Title",

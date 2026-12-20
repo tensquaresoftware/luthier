@@ -27,7 +27,7 @@ Martin : les commentaires sont au mieux un mal nécessaire. « Because they lie.
 
 Cette règle s’applique en revue, sur le **diff** du ticket.
 
-Luthier n’a pas encore de porte pack, ni `Scripts/quality/`, ni lint commentaires en CI. La CI actuelle est `.github/workflows/pytest.yml`. Ne pas inventer une porte ni un check `ci-success`.
+Porte : `scripts/quality/lint_comments.py` via `bash scripts/quality/run_quality_gate.sh`. En `--all`, les commentaires restent diagnostic. CI : `.github/workflows/build-and-test.yml`, check bloquant `ci-success`.
 
 Faux positifs possibles : corriger le commentaire ou dater l’exception, sans viser « zéro faux positif ». Pas de Boy Scout d’arbre hors diff.
 

@@ -1,0 +1,52 @@
+[project]
+name = "luthier"
+version = "1.0.0"
+description = "One-shot JUCE / CMake starter-project generator."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pyinstaller>=6.0",
+    "pytest>=8.0",
+    "PyYAML>=6.0",
+    "ruff==0.17.8",
+    "pyright==1.1.414",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [
+    ".venv",
+    "venv",
+    "_bmad-output",
+    "docs",
+    "templates",
+    "dist",
+    "scripts/quality",
+    "_local",
+    "*.md",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+exclude = ["*.md"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+include = ["app", "core", "tests", "publish", "scripts", "build", "main.py"]
+exclude = ["scripts/quality", ".venv", "dist", "_local"]
+venvPath = "."
+venv = ".venv"

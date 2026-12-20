@@ -1,6 +1,6 @@
 """Decorative tree lines linking a section anchor to per-OS path rows."""
 
-from PySide6.QtCore import Qt, QEvent
+from PySide6.QtCore import QEvent, QLineF, Qt
 from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
@@ -35,9 +35,10 @@ class OsPathTreeGroup(QWidget):
             child.installEventFilter(self)
 
     def eventFilter(self, watched, event) -> bool:
-        if watched is self._anchor or watched in self._children:
-            if event.type() in _REFRESH_EVENTS:
-                self.update()
+        if (
+            watched is self._anchor or watched in self._children
+        ) and event.type() in _REFRESH_EVENTS:
+            self.update()
         return super().eventFilter(watched, event)
 
     def resizeEvent(self, event) -> None:
@@ -53,7 +54,9 @@ class OsPathTreeGroup(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.setPen(self._line_pen())
-        start_y = self._anchor.mapTo(self, self._anchor.rect().bottomLeft()).y() + OS_TREE_ANCHOR_GAP
+        start_y = (
+            self._anchor.mapTo(self, self._anchor.rect().bottomLeft()).y() + OS_TREE_ANCHOR_GAP
+        )
         trunk_x = float(OS_TREE_TRUNK_X)
         branch_end = float(OS_TREE_BRANCH_END)
         self._draw_trunk(painter, trunk_x, start_y, branch_ys)
@@ -97,11 +100,15 @@ class OsPathTreeGroup(QWidget):
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         return pen
 
-    def _draw_trunk(self, painter: QPainter, trunk_x: float, start_y: float, centers: list[float]) -> None:
-        painter.drawLine(trunk_x, start_y, trunk_x, centers[-1])
+    def _draw_trunk(
+        self, painter: QPainter, trunk_x: float, start_y: float, centers: list[float]
+    ) -> None:
+        painter.drawLine(QLineF(trunk_x, start_y, trunk_x, centers[-1]))
 
-    def _draw_branches(self, painter: QPainter, trunk_x: float, branch_end: float, centers: list[float]) -> None:
+    def _draw_branches(
+        self, painter: QPainter, trunk_x: float, branch_end: float, centers: list[float]
+    ) -> None:
         for index, center_y in enumerate(centers):
-            painter.drawLine(trunk_x, center_y, branch_end, center_y)
+            painter.drawLine(QLineF(trunk_x, center_y, branch_end, center_y))
             if index < len(centers) - 1:
-                painter.drawLine(trunk_x, center_y, trunk_x, centers[index + 1])
+                painter.drawLine(QLineF(trunk_x, center_y, trunk_x, centers[index + 1]))

@@ -34,7 +34,7 @@ So that cross-platform regressions are caught in CI without manual re-runs on ea
 - `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-09-ci-multiplatform.md`
 - `_bmad-output/implementation-artifacts/7-1-github-actions-ci-for-pytest.md`
 - `_bmad-output/implementation-artifacts/deferred-work.md` — pip/apt cache deferred until pain observed
-- `/Volumes/Guillaume/Dev/Documentation/GitHub/Guide-GitHub-Actions.md` — matrix job pattern
+- local maintainer notes for GitHub Actions matrix jobs
 
 ### Current workflow baseline (7.1)
 

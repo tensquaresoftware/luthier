@@ -6,8 +6,8 @@ from dataclasses import fields
 from pathlib import Path
 
 from core.paths import host_workspace_field_key, normalize_portable_path
-from core.project_spec import ProjectSpec
 from core.plugin_settings import TYPE_INSTRUMENT
+from core.project_spec import ProjectSpec
 
 _WORKSPACE_JSON_TO_ATTR = {
     "destinationDirWindows": "destination_dir_windows",
@@ -21,6 +21,39 @@ _WORKSPACE_JSON_TO_ATTR = {
 
 def workspace_attr(json_key: str) -> str:
     return _WORKSPACE_JSON_TO_ATTR[json_key]
+
+
+def valid_profile(**overrides) -> dict:
+    host_dest = host_workspace_field_key("destination")
+    host_juce = host_workspace_field_key("juce")
+    data = {
+        "manufacturer": "Acme Corp",
+        "manufacturerCode": "Acme",
+        "pluginCode": "Plug",
+        "companyCopyright": "",
+        "companyWebsite": "",
+        "companyEmail": "",
+        "destinationDirWindows": "",
+        "destinationDirMacos": "",
+        "destinationDirLinux": "",
+        "juceDirWindows": "",
+        "juceDirMacos": "",
+        "juceDirLinux": "",
+        host_dest: "/tmp/projects",
+        host_juce: "",
+        "pluginType": TYPE_INSTRUMENT,
+        "pluginFormats": "AU VST3 Standalone",
+        "cxxStandard": "C++17",
+        "preprocessorDefinitions": "",
+        "headerSearchPaths": "",
+        "copyToSystemFolders": False,
+        "copyToArtefactsDir": False,
+        "artefactsDirWindows": "",
+        "artefactsDirMacos": "",
+        "artefactsDirLinux": "",
+    }
+    data.update(overrides)
+    return data
 
 
 def _default_spec_fields(tmp_path) -> dict:

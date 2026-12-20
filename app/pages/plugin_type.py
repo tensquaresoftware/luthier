@@ -141,14 +141,17 @@ class PluginTypePage(QWidget):
         new_type = self.selected_type()
         if new_type == self._active_type:
             return
-        if self._dirty_callback and self._dirty_callback():
-            if not confirm_discard_unsaved(
+        if (
+            self._dirty_callback
+            and self._dirty_callback()
+            and not confirm_discard_unsaved(
                 self,
                 "Plugin Type",
                 _PRESET_CONFIRM_MESSAGE,
-            ):
-                self._revert_preset(self._active_type)
-                return
+            )
+        ):
+            self._revert_preset(self._active_type)
+            return
         self._active_type = new_type
         self._characteristics.apply_preset(new_type)
         self.changed.emit()

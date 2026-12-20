@@ -8,43 +8,9 @@ import pytest
 
 from core.accent_colors import DEFAULT_ACCENT_COLOR
 from core.paths import host_workspace_field_key, normalize_portable_path
-from core.preferences import Preferences, factory_defaults, validate_profile
 from core.plugin_settings import TYPE_AUDIO_EFFECT, TYPE_INSTRUMENT
-
-
-def _valid_profile(**overrides) -> dict:
-    from core.paths import host_workspace_field_key, normalize_portable_path
-
-    host_dest = host_workspace_field_key("destination")
-    host_juce = host_workspace_field_key("juce")
-    data = {
-        "manufacturer": "Acme Corp",
-        "manufacturerCode": "Acme",
-        "pluginCode": "Plug",
-        "companyCopyright": "",
-        "companyWebsite": "",
-        "companyEmail": "",
-        "destinationDirWindows": "",
-        "destinationDirMacos": "",
-        "destinationDirLinux": "",
-        "juceDirWindows": "",
-        "juceDirMacos": "",
-        "juceDirLinux": "",
-        host_dest: "/tmp/projects",
-        host_juce: "",
-        "pluginType": TYPE_INSTRUMENT,
-        "pluginFormats": "AU VST3 Standalone",
-        "cxxStandard": "C++17",
-        "preprocessorDefinitions": "",
-        "headerSearchPaths": "",
-        "copyToSystemFolders": False,
-        "copyToArtefactsDir": False,
-        "artefactsDirWindows": "",
-        "artefactsDirMacos": "",
-        "artefactsDirLinux": "",
-    }
-    data.update(overrides)
-    return data
+from core.preferences import Preferences, factory_defaults, validate_profile
+from tests.conftest import valid_profile as _valid_profile
 
 
 def test_factory_defaults_include_extended_schema():
@@ -91,7 +57,9 @@ def test_ensure_initialized_creates_file_with_desktop_destination(tmp_path):
 def test_to_dict_apply_profile_round_trip(tmp_path):
     path = tmp_path / "preferences.json"
     prefs = Preferences(path)
-    profile = _valid_profile(**{host_workspace_field_key("destination"): "/projects/out"}, pluginType=TYPE_AUDIO_EFFECT)
+    profile = _valid_profile(
+        **{host_workspace_field_key("destination"): "/projects/out"}, pluginType=TYPE_AUDIO_EFFECT
+    )
     prefs.apply_profile(profile)
     prefs.save()
     reloaded = Preferences(path)
@@ -139,11 +107,13 @@ def test_import_validation_preserves_existing_on_failure(tmp_path):
 def test_seed_dict_maps_project_form_keys(tmp_path):
     prefs = Preferences(tmp_path / "preferences.json")
     host_dest = host_workspace_field_key("destination")
-    prefs.apply_profile(_valid_profile(
-        manufacturer="Seed Co",
-        **{host_dest: "/seed/dest"},
-        pluginFormats="VST3",
-    ))
+    prefs.apply_profile(
+        _valid_profile(
+            manufacturer="Seed Co",
+            **{host_dest: "/seed/dest"},
+            pluginFormats="VST3",
+        )
+    )
     seed = prefs.seed_dict()
     assert seed["manufacturerName"] == "Seed Co"
     assert seed[host_dest] == "/seed/dest"
@@ -158,12 +128,14 @@ def test_seed_dict_round_trips_through_project_spec(tmp_path):
     prefs = Preferences(tmp_path / "preferences.json")
     host_dest = host_workspace_field_key("destination")
     host_juce = host_workspace_field_key("juce")
-    prefs.apply_profile(_valid_profile(
-        **{host_dest: "/seed/dest", host_juce: "/Applications/JUCE"},
-        pluginType=TYPE_AUDIO_EFFECT,
-        pluginFormats="AU VST3",
-        cxxStandard="C++20",
-    ))
+    prefs.apply_profile(
+        _valid_profile(
+            **{host_dest: "/seed/dest", host_juce: "/Applications/JUCE"},
+            pluginType=TYPE_AUDIO_EFFECT,
+            pluginFormats="AU VST3",
+            cxxStandard="C++20",
+        )
+    )
     seed = {
         **prefs.seed_dict(),
         "projectName": "",
@@ -332,9 +304,11 @@ def test_save_leaves_original_unchanged_on_crash(tmp_path):
     prefs.save()
     original = path.read_bytes()
     prefs.apply_profile(_valid_profile(manufacturer="After Crash"))
-    with patch.object(Path, "replace", side_effect=OSError("simulated crash")):
-        with pytest.raises(OSError, match="simulated crash"):
-            prefs.save()
+    with (
+        patch.object(Path, "replace", side_effect=OSError("simulated crash")),
+        pytest.raises(OSError, match="simulated crash"),
+    ):
+        prefs.save()
     assert path.read_bytes() == original
     assert not (tmp_path / "preferences.json.tmp").exists()
 
@@ -379,12 +353,14 @@ def test_load_read_oserror_resets_and_sets_warning(tmp_path):
     path = tmp_path / "preferences.json"
     path.write_text("{}", encoding="utf-8")
     prefs = Preferences(path)
-    with patch.object(Path, "read_text", side_effect=OSError("read failed")):
-        with patch(
+    with (
+        patch.object(Path, "read_text", side_effect=OSError("read failed")),
+        patch(
             "core.preferences.QStandardPaths.writableLocation",
             return_value="/mock/Desktop",
-        ):
-            prefs.load()
+        ),
+    ):
+        prefs.load()
     assert prefs.load_warning is not None
     assert "corrupt" in prefs.load_warning.lower()
 
@@ -407,15 +383,17 @@ def test_reset_corrupt_file_survives_save_failure(tmp_path):
     path = tmp_path / "preferences.json"
     path.write_text("not json", encoding="utf-8")
     prefs = Preferences(path)
-    with patch(
-        "core.preferences.QStandardPaths.writableLocation",
-        return_value="/mock/Desktop",
-    ):
-        with patch(
+    with (
+        patch(
+            "core.preferences.QStandardPaths.writableLocation",
+            return_value="/mock/Desktop",
+        ),
+        patch(
             "core.preferences.atomic_write_text",
             side_effect=OSError("disk full"),
-        ):
-            prefs.load()
+        ),
+    ):
+        prefs.load()
     assert prefs.load_warning is not None
 
 
@@ -423,12 +401,14 @@ def test_load_null_path_fields_coerced_to_empty_string(tmp_path):
     path = tmp_path / "preferences.json"
     host_juce = host_workspace_field_key("juce")
     path.write_text(
-        json.dumps({
-            **_valid_profile(),
-            host_juce: None,
-            "artefactsDirWindows": None,
-            "accentColor": DEFAULT_ACCENT_COLOR,
-        }),
+        json.dumps(
+            {
+                **_valid_profile(),
+                host_juce: None,
+                "artefactsDirWindows": None,
+                "accentColor": DEFAULT_ACCENT_COLOR,
+            }
+        ),
         encoding="utf-8",
     )
     prefs = Preferences(path)
@@ -463,10 +443,12 @@ def test_import_save_failure_restores_profile(tmp_path):
     prefs.save()
     before = prefs.to_dict()
     new_profile = _valid_profile(manufacturer="New Name")
-    with patch.object(Preferences, "save", side_effect=OSError("disk full")):
-        with pytest.raises(OSError, match="disk full"):
-            prefs.apply_profile(new_profile)
-            prefs.save()
+    with (
+        patch.object(Preferences, "save", side_effect=OSError("disk full")),
+        pytest.raises(OSError, match="disk full"),
+    ):
+        prefs.apply_profile(new_profile)
+        prefs.save()
     prefs.apply_profile(before)
     assert prefs.to_dict() == before
 
@@ -480,9 +462,11 @@ def test_import_rollback_restores_accent_color(tmp_path):
     before_accent = prefs.accent_color
     new_profile = {**_valid_profile(manufacturer="New Co"), "accentColor": "#3232C3"}
     prefs.apply_profile(new_profile)
-    with patch.object(Preferences, "save", side_effect=OSError("disk full")):
-        with pytest.raises(OSError, match="disk full"):
-            prefs.save()
+    with (
+        patch.object(Preferences, "save", side_effect=OSError("disk full")),
+        pytest.raises(OSError, match="disk full"),
+    ):
+        prefs.save()
     prefs.apply_profile(before)
     prefs.set_accent_color(before_accent)
     assert prefs.to_dict() == before

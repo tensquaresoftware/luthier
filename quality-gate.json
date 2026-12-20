@@ -1,0 +1,24 @@
+{
+  "profile": "python",
+  "scopes": ["app/", "core/", "tests/", "publish/", "scripts/", "build/", "main.py"],
+  "ui_markers": ["app/"],
+  "glue_markers": [],
+  "logic_roots": ["core/"],
+  "ui_modules": ["app", "ui"],
+  "qt_modules": ["PySide6", "PyQt5", "PyQt6", "PySide2"],
+  "qt_allow_files": [
+    "core/preferences.py",
+    "core/app_state.py",
+    "core/templates_store.py"
+  ],
+  "qt_widget_needles": ["QtWidgets", "QWidget"],
+  "skip_path_parts": [
+    "third_party",
+    "third-party",
+    "vendor",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "quality"
+  ]
+}

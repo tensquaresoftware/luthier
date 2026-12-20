@@ -1,5 +1,5 @@
 ---
-description: Avant de dire qu’une PR est mergeable, fetch, pytest local, croiser GitHub pytest
+description: Avant de dire qu’une PR est mergeable, fetch, porte locale, croiser GitHub ci-success
 alwaysApply: true
 ---
 
@@ -10,10 +10,8 @@ Adapté à Luthier. Always-on : le déclencheur est une question, pas un fichier
 Quand Guillaume demande si une PR / un merge / une branche est prête pour `main` : ne pas répondre au feeling.
 
 1. `git fetch origin main`
-2. pytest local dans le venv : `.venv/bin/pytest`
-3. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI actuelle est `.github/workflows/pytest.yml`. Les checks s’appellent `pytest` / `test` selon GitHub, **pas** `ci-success`
+2. Porte locale : `bash scripts/quality/run_quality_gate.sh`
+3. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI est `.github/workflows/build-and-test.yml`. Le check bloquant s’appelle `ci-success`. Un check sauté n’est pas un succès
 4. Verdict en français : oui / non / oui sous conditions, avec les preuves
-
-Aujourd’hui Luthier n’a **pas** de porte pack, **pas** de `Scripts/quality/run_quality_gate.sh`, **pas** de ruff, **pas** de pyright, **pas** de check `ci-success`. Ne pas inventer ces outils.
 
 Ne pas créer de PR ni pusher sauf demande explicite.

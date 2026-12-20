@@ -95,32 +95,34 @@ def test_create_new_project_seed_does_not_mutate_preferences_file(tmp_path):
     host_juce = host_workspace_field_key("juce")
     prefs_path = tmp_path / "preferences.json"
     prefs = Preferences(prefs_path)
-    prefs.apply_profile({
-        "manufacturer": "Acme Corp",
-        "manufacturerCode": "Acme",
-        "pluginCode": "Plug",
-        "companyCopyright": "",
-        "companyWebsite": "",
-        "companyEmail": "",
-        "destinationDirWindows": "",
-        "destinationDirMacos": "",
-        "destinationDirLinux": "",
-        "juceDirWindows": "",
-        "juceDirMacos": "",
-        "juceDirLinux": "",
-        host_dest: "/tmp/projects",
-        host_juce: "/Applications/JUCE",
-        "pluginType": TYPE_INSTRUMENT,
-        "pluginFormats": "AU VST3 Standalone",
-        "cxxStandard": "C++17",
-        "preprocessorDefinitions": "",
-        "headerSearchPaths": "",
-        "copyToSystemFolders": False,
-        "copyToArtefactsDir": True,
-        "artefactsDirWindows": "",
-        "artefactsDirMacos": "",
-        "artefactsDirLinux": "",
-    })
+    prefs.apply_profile(
+        {
+            "manufacturer": "Acme Corp",
+            "manufacturerCode": "Acme",
+            "pluginCode": "Plug",
+            "companyCopyright": "",
+            "companyWebsite": "",
+            "companyEmail": "",
+            "destinationDirWindows": "",
+            "destinationDirMacos": "",
+            "destinationDirLinux": "",
+            "juceDirWindows": "",
+            "juceDirMacos": "",
+            "juceDirLinux": "",
+            host_dest: "/tmp/projects",
+            host_juce: "/Applications/JUCE",
+            "pluginType": TYPE_INSTRUMENT,
+            "pluginFormats": "AU VST3 Standalone",
+            "cxxStandard": "C++17",
+            "preprocessorDefinitions": "",
+            "headerSearchPaths": "",
+            "copyToSystemFolders": False,
+            "copyToArtefactsDir": True,
+            "artefactsDirWindows": "",
+            "artefactsDirMacos": "",
+            "artefactsDirLinux": "",
+        }
+    )
     prefs.save()
     snapshot = prefs_path.read_bytes()
     snapshot_mtime = prefs_path.stat().st_mtime

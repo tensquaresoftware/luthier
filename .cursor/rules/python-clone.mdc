@@ -20,10 +20,9 @@ alwaysApply: false
 ## État réel Luthier
 
 - `.venv/` est hors Git
-- Plancher public : Python 3.11 (`README.md`, CI). Machine mainteneur : 3.14
-- `requirements.txt` / `requirements-dev.txt` sont encore en `>=`
-- Pas de `requirements.lock`, pas de `.python-version`, pas de `pyproject.toml`
-- CI actuelle : `.github/workflows/pytest.yml`, Python 3.11 seulement
-- L’install documentée est `pip install -r requirements-dev.txt`
-
-Écrire ici la règle pack comme **cible**. Ne pas créer le lock, `.python-version`, ni `pyproject.toml` tant que le lot portes n’est pas demandé. Les chemins machine encore présents dans docs QA, tests et `_bmad-output` restent hors des règles.
+- Plancher public : Python 3.11 (`requires-python`, `README.md`, CI). Machine mainteneur : 3.14 (`.python-version`)
+- `requirements.txt` / `requirements-dev.txt` restent des contraintes humaines en `>=` si utile
+- Clone reproductible : `requirements.lock` (versions exactes et hashes), `pyproject.toml`, `.python-version`
+- CI : `.github/workflows/build-and-test.yml`, plancher 3.11 et mainteneur 3.14, trois OS
+- Install documentée : `python -m pip install -r requirements.lock`
+- Luthier n’est pas un paquet `src/`. Ne pas forcer `pip install -e .`. pytest lit `pythonpath = .`

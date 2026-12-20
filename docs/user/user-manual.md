@@ -398,12 +398,12 @@ On **macOS**, the standalone `Luthier.app` requires **Apple Silicon** (arm64). I
 
 ### From source (developers)
 
-This path requires Python 3.11+ and a virtual environment. See [CONTRIBUTING.md](../../CONTRIBUTING.md) in the repository for full setup. In short:
+This path requires Python 3.11+ (maintainer interpreter: 3.14) and a virtual environment. See [CONTRIBUTING.md](../../CONTRIBUTING.md) in the repository for full setup, including the quality gate. In short:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
+python -m pip install -r requirements.lock
 .venv/bin/python main.py           # Windows: .venv\Scripts\python main.py
 ```
 
@@ -450,7 +450,7 @@ The status line is your main feedback after an important action (generation, imp
 - **Error** messages use red.
 - Long paths wrap to multiple lines instead of crowding the buttons.
 
-Examples: *"Project generated at /Users/you/Documents/MySynth"*, *"Project regenerated at …"*, *"Preferences imported from client-a.json"*.
+Examples: *"Project generated at ~/Documents/MySynth"*, *"Project regenerated at …"*, *"Preferences imported from client-a.json"*.
 
 Preferences auto-save shows a small **Saved** badge on the edited field only — it does not use this global status bar.
 
@@ -649,8 +649,8 @@ The row for **your current OS** has **Choose…** (native folder picker). The ot
 
 | OS | Destination folder | JUCE directory |
 |----|-------------------|----------------|
-| macOS | `/Users/you/Documents/Plugins` | `/Users/you/Dev/SDKs/JUCE` |
-| Windows | `C:/Users/you/Documents/Plugins` | `C:/Users/you/Dev/SDKs/JUCE` |
+| macOS | `~/Documents/Plugins` | `/opt/sdks/JUCE-8` |
+| Windows | `C:/Example/Documents/Plugins` | `C:/sdks/JUCE-8` |
 | Linux | `/home/you/Documents/Plugins` | `/home/you/Dev/SDKs/JUCE` |
 
 Configure these once in **Preferences → Workspace**, **Export Preferences…**, then import on each machine. Per-project overrides live in **Project → Workspace** and are written to `.luthier.json` at generate.
@@ -686,15 +686,15 @@ Copy to central artefacts folder  [✓]
 
 The path for **your current OS** has a **Choose…** button. The other two are typed or pasted manually, because a folder picker on your machine cannot produce a valid path for another OS (for example `D:\Plugins` while running on macOS). It is fine to leave the other fields empty if you develop on a single platform for now.
 
-#### Cloud and shared storage (Dropbox, OneDrive, NAS…)
+#### Cloud and shared storage (cloud sync, OneDrive, NAS…)
 
-A practical setup is to point each path at the **same logical folder** inside a cloud or network sync service — for example `Dev/Artefacts/JUCE` within your Dropbox, OneDrive, or NAS mount. You still enter **three paths** (one per OS), because each system expresses that location differently:
+A practical setup is to point each path at the **same logical folder** inside a cloud or network sync service — for example `Dev/Artefacts/JUCE` within your cloud-sync folder, OneDrive, or NAS mount. You still enter **three paths** (one per OS), because each system expresses that location differently:
 
 | OS | Example path |
 |----|----------------|
-| macOS | `/Users/you/Dropbox/Dev/Artefacts/JUCE` |
-| Windows | `C:\Users\you\Dropbox\Dev\Artefacts\JUCE` |
-| Linux | `/home/you/Dropbox/Dev/Artefacts/JUCE` |
+| macOS | `~/Library/CloudStorage/cloud-sync/Dev/Artefacts/JUCE` |
+| Windows | `C:\Example\cloud-sync\Dev\Artefacts\JUCE` |
+| Linux | `/home/you/cloud-sync/Dev/Artefacts/JUCE` |
 
 After each successful build, **CMake** (via the generated project, not Luthier) may copy binaries into **platform subfolders** under that root: `macOS/` (with an architecture subfolder such as `ARM/` or `Universal/`), `Windows/`, and `Linux/`. When you build the same project on several machines, sync merges those branches into one tree — useful for archiving or preparing a release without manual sorting:
 
@@ -979,7 +979,7 @@ Typical **Luthier config directory** locations:
 
 | Platform | Path |
 |----------|------|
-| Windows | `%LOCALAPPDATA%\Luthier\` (e.g. `C:/Users/You/AppData/Local/Luthier/`) |
+| Windows | `%LOCALAPPDATA%\Luthier\` (e.g. `C:/Example/AppData/Local/Luthier/`) |
 | macOS | `~/Library/Preferences/Luthier/` |
 | Linux | `~/.config/Luthier/` |
 
@@ -1031,7 +1031,7 @@ Luthier stores and displays folder paths with **forward slashes** (`/`) on every
 
 | You enter | Stored value |
 |-----------|--------------|
-| `C:\Users\Dev\Projects` | `C:/Users/Dev/Projects` |
+| `C:\Example\Dev\Projects` | `C:/Example/Dev/Projects` |
 | `D:\Plugins\VST3` | `D:/Plugins/VST3` |
 | `  /opt/juce  ` | `/opt/juce` |
 

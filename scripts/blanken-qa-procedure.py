@@ -7,55 +7,38 @@ import re
 import sys
 from pathlib import Path
 
-
-def blank_three_os(text: str) -> str:
-    text = re.sub(
-        r"\| \*\*Tester\*\* \| .+ \|",
-        "| **Tester** | _name_ |",
-        text,
-    )
-    text = re.sub(
-        r"\| \*\*Start date\*\* \| .+ \|",
-        "| **Start date** | _YYYY-MM-DD_ |",
-        text,
-    )
-    text = re.sub(
+_HEADER_BLANKS = (
+    (r"\| \*\*Tester\*\* \| .+ \|", "| **Tester** | _name_ |"),
+    (r"\| \*\*Start date\*\* \| .+ \|", "| **Start date** | _YYYY-MM-DD_ |"),
+    (
         r"\| \*\*Commit / tag tested\*\* \| .+ \|",
         "| **Commit / tag tested** | _tag or commit SHA_ |",
-        text,
-    )
-    text = re.sub(
-        r"\| \*\*Smoke test end date\*\* \| .+ \|",
-        "| **Smoke test end date** | _YYYY-MM-DD_ |",
-        text,
-    )
-    text = re.sub(
+    ),
+    (r"\| \*\*Smoke test end date\*\* \| .+ \|", "| **Smoke test end date** | _YYYY-MM-DD_ |"),
+    (
         r"\| \*\*GitHub CI\*\* .+ \|",
         "| **GitHub CI** (pytest 3 OS) | ☐ green on tested commit ☐ not verified |",
-        text,
-    )
-    text = re.sub(
+    ),
+    (
         r"\| \*\*DAW used\*\* \| .+ \|",
         "| **DAW used** | ☐ Ableton Live ☐ JUCE AudioPluginHost ☐ both |",
-        text,
-    )
-    text = re.sub(
-        r"\| \*\*Cursor / VS Code\*\* \| .+ \|",
-        "| **Cursor / VS Code** | Version: _…_ |",
-        text,
-    )
-    text = re.sub(
-        r"\| \*\*Dev machine\*\* \| .+ \|",
-        "| **Dev machine** | _model / OS version_ |",
-        text,
-    )
-    text = re.sub(
+    ),
+    (r"\| \*\*Cursor / VS Code\*\* \| .+ \|", "| **Cursor / VS Code** | Version: _…_ |"),
+    (r"\| \*\*Dev machine\*\* \| .+ \|", "| **Dev machine** | _model / OS version_ |"),
+    (
         r"\| \*\*Shared prefs file\*\* \| .+ \|",
         "| **Shared prefs file** | _path to exported luthier-smoke-prefs.json_ |",
-        text,
-    )
+    ),
+)
 
-    # Phase progress rows: clear Done / Date / blockers
+
+def _blank_header_rows(text: str) -> str:
+    for pattern, replacement in _HEADER_BLANKS:
+        text = re.sub(pattern, replacement, text)
+    return text
+
+
+def _blank_phase_progress(text: str) -> str:
     text = re.sub(
         r"(\| \*\*[PABCD]\*\* \| .+ \| .+ min \|) ✅ ( \| .+ \| .+ \|)",
         r"\1 ☐ \2",
@@ -72,36 +55,27 @@ def blank_three_os(text: str) -> str:
             r"\1 — |",
             text,
         )
+    return text
 
-    # Per-phase build headers
+
+def _blank_results_and_notes(text: str) -> str:
     text = re.sub(r"^\*\*Build tested:\*\* .+$", "", text, flags=re.MULTILINE)
-
-    # Table OK/KO columns
     text = re.sub(r"\| ✅ \| ☐ \|", "| ☐ | ☐ |", text)
     text = re.sub(r"\| ✅ \| ✅ \|", "| ☐ | ☐ |", text)
-
-    # Success criteria verdict banner
-    text = re.sub(
-        r"\*\*Smoke test verdict .+\*\*\n\n",
-        "",
-        text,
-    )
-
-    # Accepted minors list (filled run only)
+    text = re.sub(r"\*\*Smoke test verdict .+\*\*\n\n", "", text)
     text = re.sub(
         r"\n\*\*Accepted minors without release failure:\*\*\n\n(?:- .+\n)+",
         "\n",
         text,
     )
-
-    # Issue grid: keep header + one empty template row
-    text = re.sub(
+    return re.sub(
         r"(\| # \| Step ID \| OS \| Summary .+\n\| --- .+\n)(?:\| .+\n)+",
         r"\1| _ | _ | _ | _ | _ | _ | _ | _ |\n",
         text,
     )
 
-    # References (procedure paths)
+
+def _rewrite_procedure_refs(text: str) -> str:
     text = text.replace(
         "[rc4 Windows smoke test (condensed)](./smoke-test-rc4-windows.md)",
         "[Windows smoke test add-on](./smoke-test-windows-addon.md)",
@@ -110,12 +84,17 @@ def blank_three_os(text: str) -> str:
         " — Phase B build/regen + D2 (✅ 10/07/2026)",
         " — optional Windows supplement for Phase B build/regen + D2",
     )
-    text = text.replace(
+    return text.replace(
         "../1.0.0-beta/checklist-qa-pre-release-v1.md",
         "./archive/v1.0.0-beta/checklist-qa-pre-release-v1.md",
     )
 
-    return text
+
+def blank_three_os(text: str) -> str:
+    text = _blank_header_rows(text)
+    text = _blank_phase_progress(text)
+    text = _blank_results_and_notes(text)
+    return _rewrite_procedure_refs(text)
 
 
 def blank_windows_addon(text: str) -> str:

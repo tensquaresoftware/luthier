@@ -36,7 +36,7 @@ FR12: Accent colour is **Preferences-only** (`preferences.json`); Workspace and 
 
 ### NonFunctional Requirements
 
-NFR1: All code must follow the mandatory 3-phase process (Design → Implementation → Auto-review) with hard metric limits: function/method ≤ 15 lines (20 max for pure orchestration), class ≤ 200 lines, parameters ≤ 3, cyclomatic complexity < 5, indentation levels ≤ 2. Principles: KISS, YAGNI, ETC, DRY/WET, CQS, Boy Scout.
+NFR1: All code must follow the mandatory 3-phase process (Design → Implementation → Auto-review) with workshop ceilings: logic function ~40 useful lines, UI / glue function ~50 useful lines, parameters ≤ 4 (`self` / `cls` excluded), cyclomatic complexity 10 (12 if UI / glue justified), nesting ≤ 4, useful `.py` file ~400 lines. 200 lines is a reading target. Files already longer than ~400 stay unsplit unless the diff grows them. Principles: KISS, YAGNI, ETC, DRY/WET, CQS, Boy Scout.
 NFR2: Unit tests (tests/unit/) must cover every public core/ function with no Qt dependency. Integration tests (tests/integration/) must cover the full ProjectSpec → write → read round-trip using pytest tmp_path. No Qt widget tests. Test framework: pytest. Target: ≥ 90% of core/ functions covered.
 NFR3: A project generated on any OS must configure (cmake -B build) without error on all other platforms. All paths in generated files must be portable. A missing/empty field during reload must never corrupt the regenerated configuration.
 NFR4: Architecture documented with layer diagram and module contracts. Contributor guide (venv setup, tests, run, build). All documentation via BMad workflow.

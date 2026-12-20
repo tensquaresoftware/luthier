@@ -2,3 +2,5 @@
 pyinstaller>=6.0
 pytest>=8.0
 pyyaml>=6.0
+ruff==0.17.8
+pyright==1.1.414

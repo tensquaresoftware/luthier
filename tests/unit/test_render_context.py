@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -57,8 +58,8 @@ _EXPECTED_CATEGORIES = {
 }
 
 
-def _make_spec(**kwargs):
-    defaults = dict(
+def _make_spec(**kwargs: Any) -> ProjectSpec:
+    defaults: dict[str, Any] = dict(
         project_name="MyPlugin",
         project_display_name="My Plugin",
         project_version="1.0.0",
@@ -214,7 +215,9 @@ def test_build_context_juce_workspace_paths_set():
         ({"juce_dir_linux": "$ENV{HOME}/JUCE"}, "juceDirLinux", '"\\$ENV{HOME}/JUCE"'),
     ],
 )
-def test_build_context_juce_workspace_special_characters(field_kwargs, expected_key, expected_fragment):
+def test_build_context_juce_workspace_special_characters(
+    field_kwargs, expected_key, expected_fragment
+):
     spec = _make_spec(**field_kwargs)
     assert build_context(spec)[expected_key] == expected_fragment
 
@@ -268,9 +271,7 @@ def test_build_tokens_returns_project_keys_and_buses_body():
     tokens = build_tokens(spec)
     assert tokens["PROJECT_NAME"] == "Alpha"
     assert tokens["PROJECT_DISPLAY_NAME"] == "Alpha Display"
-    assert tokens["CREATE_BUSES_PROPERTIES_BODY"] == buses_properties_body(
-        True, False, "stereo"
-    )
+    assert tokens["CREATE_BUSES_PROPERTIES_BODY"] == buses_properties_body(True, False, "stereo")
 
 
 def test_render_context_import_without_qt():

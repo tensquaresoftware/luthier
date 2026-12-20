@@ -65,26 +65,28 @@ def test_app_state_save_does_not_touch_preferences_json(tmp_path):
     state_path = tmp_path / "app_state.json"
     prefs = Preferences(prefs_path)
     host_dest = host_workspace_field_key("destination")
-    prefs.apply_profile({
-        "manufacturer": "Acme Corp",
-        "manufacturerCode": "Acme",
-        "pluginCode": "Plug",
-        "companyCopyright": "",
-        "companyWebsite": "",
-        "companyEmail": "",
-        host_dest: "/tmp/projects",
-        host_workspace_field_key("juce"): "",
-        "pluginType": TYPE_INSTRUMENT,
-        "pluginFormats": "AU VST3 Standalone",
-        "cxxStandard": "C++17",
-        "preprocessorDefinitions": "",
-        "headerSearchPaths": "",
-        "copyToSystemFolders": False,
-        "copyToArtefactsDir": False,
-        "artefactsDirWindows": "",
-        "artefactsDirMacos": "",
-        "artefactsDirLinux": "",
-    })
+    prefs.apply_profile(
+        {
+            "manufacturer": "Acme Corp",
+            "manufacturerCode": "Acme",
+            "pluginCode": "Plug",
+            "companyCopyright": "",
+            "companyWebsite": "",
+            "companyEmail": "",
+            host_dest: "/tmp/projects",
+            host_workspace_field_key("juce"): "",
+            "pluginType": TYPE_INSTRUMENT,
+            "pluginFormats": "AU VST3 Standalone",
+            "cxxStandard": "C++17",
+            "preprocessorDefinitions": "",
+            "headerSearchPaths": "",
+            "copyToSystemFolders": False,
+            "copyToArtefactsDir": False,
+            "artefactsDirWindows": "",
+            "artefactsDirMacos": "",
+            "artefactsDirLinux": "",
+        }
+    )
     prefs.save()
     before = prefs_path.read_bytes()
     before_mtime = prefs_path.stat().st_mtime
@@ -187,9 +189,11 @@ def test_save_leaves_original_unchanged_on_crash(tmp_path):
     original = state_path.read_bytes()
     state.remember_parent(str(tmp_path / "other"))
     (tmp_path / "other").mkdir()
-    with patch.object(Path, "replace", side_effect=OSError("simulated crash")):
-        with pytest.raises(OSError):
-            state.save()
+    with (
+        patch.object(Path, "replace", side_effect=OSError("simulated crash")),
+        pytest.raises(OSError),
+    ):
+        state.save()
     assert state_path.read_bytes() == original
     assert not (tmp_path / "app_state.json.tmp").exists()
 

@@ -25,12 +25,12 @@ This guide covered the blocking issues under rc2/rc3 on Windows:
 | **Visual Studio** | **2026** — *Desktop development with C++* workload |
 | **CMake** | **4.2+** (`cmake --version`) — required for the `windows-debug` preset |
 | **Cursor / VS Code** | **CMake Tools** + **C/C++** extensions |
-| **JUCE** | Full checkout (e.g. `C:/Users/Guillaume/Dev/SDKs/JUCE-8`) |
+| **JUCE** | Full checkout (e.g. `C:/sdks/JUCE-8`) |
 | **Luthier rc4** | Zip `Luthier-1.0.0-rc4-windows.zip` from [GitHub Releases](https://github.com/tensquaresoftware/luthier/releases) |
 | **Master prefs** | `luthier-smoke-prefs.json` (Phase P of the full smoke test) |
 | **DAW or AudioPluginHost** | To load the VST3 |
 
-**Project path:** ASCII only (e.g. `C:/Users/Guillaume/Desktop/SmokeTest`) — no accents (MSVC limitation).
+**Project path:** ASCII only (e.g. `C:/Example/Desktop/SmokeTest`) — no accents (MSVC limitation).
 
 **Legacy VS 2022:** if you do **not** have VS 2026, generate the project with Luthier rc4 then select the **`windows-debug-vs2022`** preset (CMake 3.22+ is enough).
 

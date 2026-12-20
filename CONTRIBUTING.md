@@ -8,7 +8,7 @@ For architecture and module contracts, see [docs/dev/architecture.md](docs/dev/a
 
 | Requirement | Notes |
 |-------------|-------|
-| **Python 3.11+** | Required. Tested on Python 3.14 (maintainer machine). |
+| **Python 3.11+** | Public floor. Maintainer interpreter: 3.14 (`.python-version`). CI tests both. |
 | **Git** | Clone the repository and work on a feature branch. |
 | **Platform** | macOS, Windows, or Linux. PyInstaller bundles are built on the target OS only (no cross-compilation). |
 
@@ -26,11 +26,12 @@ git clone https://github.com/tensquaresoftware/luthier.git && cd luthier
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-# 3. Dev dependencies (PySide6 + pytest + PyInstaller)
-pip install -r requirements-dev.txt
+# 3. Reproducible install from the hashed lock
+python -m pip install -r requirements.lock
 
-# 4. Test suite (331 tests collected; frozen-bundle tests skip when dist/ is absent)
-.venv/bin/pytest                     # Windows: .venv\Scripts\pytest
+# 4. Quality gate (ruff, pyright, pytest, comments, layers, machine paths)
+bash scripts/quality/run_quality_gate.sh   # Windows: Git Bash, same command
+# pytest alone: .venv/bin/python -m pytest     # Windows: .venv\Scripts\python -m pytest
 
 # 5. Headless template check (exit 0, error: None)
 .venv/bin/python main.py --check     # Windows: .venv\Scripts\python main.py --check
@@ -63,8 +64,8 @@ PyInstaller **fails fast** if the platform icon file is missing (`build/luthier.
 
 | Step | Duration |
 |------|----------|
-| `pip install -r requirements-dev.txt` | ~1–2 min (first install; depends on network) |
-| `pytest` | ~18 s (156 passed, 2 skipped) |
+| `python -m pip install -r requirements.lock` | ~1–2 min (first install; depends on network) |
+| `python -m pytest` | ~18 s (frozen-bundle tests skip when `dist/` is absent) |
 | `main.py --check` | <1 s |
 
 Steps 2–5 (venv → pip → pytest → `--check`) fit comfortably within the 15-minute onboarding goal.
@@ -92,16 +93,16 @@ PyInstaller 6+ uses an onedir layout on Windows and Linux (`_internal/` subdirec
 ## Test suite
 
 ```bash
-.venv/bin/pytest
+.venv/bin/python -m pytest
 ```
 
-- **331 tests** collected (`pytest --collect-only`).
 - **No display required** — default suite runs headless; most tests exercise `core/` directly (a few unit tests import lightweight `app/` field-spec helpers).
 - **`tests/unit/`** — primarily pure `core/` logic; some modules use `tmp_path` for file I/O.
 - **`tests/integration/`** — round-trip generation with pytest's `tmp_path` fixture.
 - **`tests/integration/test_frozen_bundle.py`** — validates the PyInstaller bundle when `dist/` exists; **skipped automatically** when no bundle is present. Do not be alarmed by these skips during normal development.
 - Legacy `tests/test_story_*.py` unittest modules are still collected by pytest — no need to run them separately.
-- Configuration: `pytest.ini` sets `testpaths = tests` and `pythonpath = .`.
+- Configuration: `pyproject.toml` (`[tool.pytest.ini_options]`) and `pytest.ini` set `testpaths = tests` and `pythonpath = .`.
+- End-of-task gate: `bash scripts/quality/run_quality_gate.sh` (ruff check/format, pyright standard, pytest, comment / layer / machine-path gates).
 
 Cross-platform CMake validation (`cmake -B build` on generated projects) is covered by `tests/integration/test_cmake_cross_platform.py` — Windows x64 and Linux x86_64 configure tests run on matching hosts only (`@pytest.mark.skipif` by platform). Validated on all three OS families (2026-06-26). See [docs/dev/architecture.md](docs/dev/architecture.md#testing).
 
@@ -191,30 +192,30 @@ When you change persisted JSON, the sidecar format, or `Templates/`, add or upda
 
 ## CI
 
-[![pytest](https://github.com/tensquaresoftware/luthier/actions/workflows/pytest.yml/badge.svg)](https://github.com/tensquaresoftware/luthier/actions/workflows/pytest.yml)
+[![Build and Test](https://github.com/tensquaresoftware/luthier/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/tensquaresoftware/luthier/actions/workflows/build-and-test.yml)
 
-Every push and pull request to `main` runs [`.github/workflows/pytest.yml`](.github/workflows/pytest.yml) on a **three-OS matrix** (`ubuntu-latest`, `windows-latest`, `macos-latest`). Each leg:
+Every push and pull request to `main` runs [`.github/workflows/build-and-test.yml`](.github/workflows/build-and-test.yml):
 
-1. Installs Python 3.11
-2. Creates a venv and `pip install -r requirements-dev.txt`
-3. Runs `pytest` with `QT_QPA_PLATFORM=offscreen` (unit + integration under `tests/`)
+1. **`quality-gate`** on `ubuntu-latest` with the maintainer interpreter (3.14): lock install, then `bash scripts/quality/run_quality_gate.sh`
+2. **`test`** matrix: `ubuntu-latest`, `windows-latest`, `macos-latest` × Python **3.11** (floor) and **3.14** (maintainer). Each leg installs the lock, then runs ruff, pyright, and pytest
+3. **`ci-success`** succeeds only when `quality-gate` and every test leg succeeded. A skipped check is not a success
 
 **Qt runtime per OS:**
 
-- **Linux (`ubuntu-latest`):** apt packages for headless PySide6 — `libegl1`, `libgl1`, `libxkbcommon0`, `libdbus-1-3`
+- **Linux (`ubuntu-latest`):** apt packages for headless PySide6 — `libegl1`, `libgl1`, `libxkbcommon0`, `libdbus-1-3`. `QT_QPA_PLATFORM=offscreen` on quality-gate and every test leg
 - **Windows / macOS:** PySide6 wheels bundle Qt; no extra system packages required in CI
 
 **macOS CI note:** GitHub-hosted `macos-latest` runners are **Apple Silicon** (ARM64). This matches **ARM64-only** `Luthier.app` distribution — CI does not cover Intel Mac standalone app builds.
 
-No CMake, JUCE, or PyInstaller build runs in CI. Tests that need those tools skip automatically (`test_cmake_cross_platform.py` without cmake/JUCE; `test_frozen_bundle.py` without a `dist/` bundle). Platform-specific CMake configure tests run only on the matching matrix leg.
+No CMake, JUCE, or PyInstaller build runs in the test workflow. Tests that need those tools skip automatically (`test_cmake_cross_platform.py` without cmake/JUCE; `test_frozen_bundle.py` without a `dist/` bundle). Platform-specific CMake configure tests run only on the matching matrix leg.
 
-On Linux, match CI when running tests locally: install the same Qt runtime packages and set `export QT_QPA_PLATFORM=offscreen` before `pytest`.
+On Linux, match CI when running tests locally: install the same Qt runtime packages and set `export QT_QPA_PLATFORM=offscreen` before the quality gate.
 
 Local checks beyond CI: `main.py --check` and optional `publish/build-dist.py`.
 
 ## Publishing a release (maintainers)
 
-Releases are **semver tags without a `v` prefix** (`1.0.0`, `1.0.0-rc1`, …). Pushing a tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds PyInstaller bundles on macOS, Windows, and Linux, packages four zips (`Luthier-X.Y.Z-{macos,windows,linux,docs}.zip`), writes `RELEASE_NOTES.md` and `SHA256SUMS.txt`, and creates a GitHub Release with assets attached.
+Releases are **semver tags without a `v` prefix** (`1.0.0`, `1.0.0-rc1`, …). Pushing a tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which requires a green `ci-success` on the tagged commit, replays ruff / pyright / pytest on Python 3.11 from the lock, then builds PyInstaller bundles on macOS, Windows, and Linux, packages four zips (`Luthier-X.Y.Z-{macos,windows,linux,docs}.zip`), writes `RELEASE_NOTES.md` and `SHA256SUMS.txt`, and creates a GitHub Release with assets attached. Publish runs only if those required jobs succeeded.
 
 **There is no `workflow_dispatch` trigger** — publishing is always `git tag` + `git push origin <tag>` after the version bump is committed.
 
