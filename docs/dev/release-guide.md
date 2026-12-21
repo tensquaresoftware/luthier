@@ -72,6 +72,7 @@ Automation scripts: **`publish/`** (`build-dist.py`, `prepare-release.py`).
 ### 0. Before release
 
 - [ ] Update `app/version.py` (`VERSION`, `REVISION_DATE`)
+- [ ] Notable product changes are recorded in `CHANGELOG.md` under Unreleased
 - [ ] Manual QA complete
 - [ ] Clean `main`, pushed, green CI
 
@@ -143,13 +144,13 @@ cd <path-to-project>
 **Complete release notes** — `finalize` generates a draft; **before `publish`**, open `_local/releases/X.Y.Z/RELEASE_NOTES.md` and replace the placeholder paragraph:
 
 ```markdown
-<!-- Replace this paragraph with a summary of new features and fixes. -->
+<!-- Replace this paragraph with a summary of notable changes from CHANGELOG.md Unreleased. -->
 ```
 
-with a concise summary of what's new and fixed in this version (2–5 sentences in English — this file becomes the public GitHub Release text).
+`CHANGELOG.md` is the living source of what changed. Copy the notable Unreleased bullets into `RELEASE_NOTES.md` as a concise English summary (this staged file becomes the public GitHub Release text). The pipeline does not read `CHANGELOG.md`.
 
 - [ ] The HTML comment above is gone
-- [ ] The summary accurately describes user-facing changes
+- [ ] The summary reports the notable Unreleased bullets and accurately describes user-facing changes
 
 > If you rerun `finalize` without `--force`, the existing file is kept. Use `--force` only to regenerate the template from scratch.
 
@@ -328,7 +329,7 @@ cd <path-to-project>
 .venv\Scripts\python.exe publish/build-dist.py          (×3 OS)
 .venv\Scripts\python.exe publish/prepare-release.py pack
 .venv\Scripts\python.exe publish/prepare-release.py finalize
-complete _local/releases/X.Y.Z/RELEASE_NOTES.md  (replace <!-- Replace this paragraph… -->)
+complete _local/releases/X.Y.Z/RELEASE_NOTES.md  (copy notable CHANGELOG.md Unreleased bullets)
 .venv\Scripts\python.exe publish/prepare-release.py verify
 .venv\Scripts\python.exe publish/prepare-release.py publish
 ```
@@ -340,7 +341,7 @@ cd <path-to-project>
 .venv/bin/python publish/build-dist.py          (×3 OS)
 .venv/bin/python publish/prepare-release.py pack          (×3 OS, sync _local/releases/X.Y.Z/)
 .venv/bin/python publish/prepare-release.py finalize
-complete _local/releases/X.Y.Z/RELEASE_NOTES.md  (replace <!-- Replace this paragraph… -->)
+complete _local/releases/X.Y.Z/RELEASE_NOTES.md  (copy notable CHANGELOG.md Unreleased bullets)
 .venv/bin/python publish/prepare-release.py verify
 .venv/bin/python publish/prepare-release.py publish
 ```

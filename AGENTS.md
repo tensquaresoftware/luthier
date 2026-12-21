@@ -56,6 +56,10 @@ Le dossier portes est `scripts/quality/` (minuscules). Ne pas créer `Scripts/`.
 - Pas de chemin machine commité
 - Qt / PySide6 / PyInstaller : notes produit, pas le défaut du scaffold pack
 
+## Changelog
+
+Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
+
 ## Git
 
 Commit, push, PR, merge : seulement sur demande explicite.

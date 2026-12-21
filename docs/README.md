@@ -20,6 +20,7 @@ Contributor setup, architecture, and release process.
 | [architecture.md](dev/architecture.md) | Three-layer design, module contracts, rendering pipeline |
 | [release-guide.md](dev/release-guide.md) | GitHub Release assembly with `publish/prepare-release.py` |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Dev environment, pytest, CI, publishing flow |
+| [../CHANGELOG.md](../CHANGELOG.md) | Living changelog of notable product changes (Unreleased) |
 
 ## QA documentation
 

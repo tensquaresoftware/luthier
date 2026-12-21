@@ -1,6 +1,6 @@
 ## Luthier {{VERSION}}
 
-<!-- Replace this paragraph with a summary of new features and fixes. -->
+<!-- Replace this paragraph with a summary of notable changes from CHANGELOG.md Unreleased. -->
 
 ### Downloads
 

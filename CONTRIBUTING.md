@@ -184,7 +184,7 @@ Luthier **1.0.0** is the first public release (July 2026). The repository is **p
 **From 1.0.0 onward, treat backward compatibility as a release requirement** for every change merged to `main`:
 
 - **Patch / minor** (`1.0.1`, `1.1.0`): no breaking changes — existing preference keys, app state, sidecar fields, and generated project layouts must keep working; prefer additive schema changes with safe defaults on read.
-- **Major** (`2.0.0` only): breaking changes are allowed; document them clearly in release notes and bump `VERSION` accordingly.
+- **Major** (`2.0.0` only): breaking changes are allowed; document them clearly in `CHANGELOG.md` and the GitHub Release notes, and bump `VERSION` accordingly.
 
 Pre-1.0 development deliberately removed legacy code paths (scaffold-only pivot). That one-time clean break does **not** apply to post-1.0 maintenance.
 
@@ -214,6 +214,8 @@ On Linux, match CI when running tests locally: install the same Qt runtime packa
 Local checks beyond CI: `main.py --check` and optional `publish/build-dist.py`.
 
 ## Publishing a release (maintainers)
+
+`CHANGELOG.md` is the living source of notable product changes (Keep a Changelog, section Unreleased). A visible product change is recorded there. `RELEASE_NOTES.md` is not versioned at the repository root: staging generates `_local/releases/X.Y.Z/RELEASE_NOTES.md` from `publish/templates/RELEASE_NOTES.template.md`. That staged file remains the public GitHub Release body.
 
 Releases are **semver tags without a `v` prefix** (`1.0.0`, `1.0.0-rc1`, …). Pushing a tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which requires a green `ci-success` on the tagged commit, replays ruff / pyright / pytest on Python 3.11 from the lock, then builds PyInstaller bundles on macOS, Windows, and Linux, packages four zips (`Luthier-X.Y.Z-{macos,windows,linux,docs}.zip`), writes `RELEASE_NOTES.md` and `SHA256SUMS.txt`, and creates a GitHub Release with assets attached. Publish runs only if those required jobs succeeded.
 
