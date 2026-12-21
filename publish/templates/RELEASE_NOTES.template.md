@@ -27,4 +27,4 @@ Verify downloads with `SHA256SUMS.txt` included in this release.
 
 ### License
 
-MIT — packaged builds include Qt (PySide6) under LGPLv3. See [THIRD-PARTY-NOTICES.md](https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/THIRD-PARTY-NOTICES.md).
+PolyForm Noncommercial 1.0.0, with additional grants for official binaries and generated projects. Packaged builds include Qt (PySide6) under LGPLv3. See [LICENSE](https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/LICENSE) and [THIRD-PARTY-NOTICES.md](https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/THIRD-PARTY-NOTICES.md).

@@ -4,7 +4,7 @@ A Projucer-inspired desktop GUI for **one-shot generation** of ready-to-build CM
 
 ![Luthier](luthier.png)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue?style=for-the-badge)](LICENSE)
 [![Build and Test](https://github.com/tensquaresoftware/luthier/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/tensquaresoftware/luthier/actions/workflows/build-and-test.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://github.com/tensquaresoftware/luthier)
 [![GUI: PySide6](https://img.shields.io/badge/GUI-PySide6-41CD52?style=for-the-badge)](https://doc.qt.io/qtforpython/)
@@ -84,6 +84,16 @@ Also see **[Matrix-Control](https://github.com/tensquaresoftware/matrix-control)
 
 ## License
 
-Luthier is released under the [MIT License](LICENSE).
+Luthier source code is licensed under the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0),
+with an **additional end-user grant** for official binaries and an **additional grant for generated projects**. See [`LICENSE`](LICENSE).
 
-Packaged builds are distributed with Qt (via PySide6) under the LGPLv3 — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+In plain terms:
+
+- **Official binaries** (website / GitHub Releases) are **free to use**, including to generate plugin or application projects that you then use, modify, or sell.
+- **Generated projects** may be used, modified, and distributed for any purpose, including commercial plugin or application products. Templates written into a generated project stay part of Luthier; you may not redistribute Luthier itself, its template store, or a competing generator based on Luthier source, except as these terms already allow.
+- **Source code** is public so others can learn from the project (students, hobbyists, non-commercial experiments).
+- **Commercial reuse of the Luthier source**, commercial redistribution of Luthier, or a competing generator based on this work require a **separate agreement** with Ten Square Software.
+- Optional support via [GitHub Sponsors](https://github.com/sponsors/tensquaresoftware) / donations is welcome and does not change these terms.
+
+This is **source-available**, not OSI open source. Copies already received under MIT, including the published Luthier 1.0.0 release, remain under MIT. Packaged builds are distributed with Qt (via PySide6) under the LGPLv3 — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Third-party material inside a generated project, including JUCE, remains under its own license.

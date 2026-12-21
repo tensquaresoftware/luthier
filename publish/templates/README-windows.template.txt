@@ -68,9 +68,11 @@ Exit code 0 means bundled templates are reachable.
 
 LICENSE
 -------
-Luthier source code: MIT License.
+Luthier source code: PolyForm Noncommercial License 1.0.0,
+with additional grants for official binaries and generated projects.
+This is source-available, not OSI open source.
 Packaged build includes Qt (PySide6) under LGPLv3.
-See THIRD-PARTY-NOTICES in the GitHub repository.
+See LICENSE and THIRD-PARTY-NOTICES in the GitHub repository.
 
 
 ================================================================================
@@ -141,6 +143,8 @@ Code de sortie 0 = les modèles embarqués sont accessibles.
 
 LICENCE
 -------
-Code source Luthier : licence MIT.
+Code source Luthier : PolyForm Noncommercial License 1.0.0,
+avec des grants supplémentaires pour les binaires officiels et les projets générés.
+Source-available, pas open source OSI.
 Le build empaqueté inclut Qt (PySide6) sous LGPLv3.
-Voir THIRD-PARTY-NOTICES dans le dépôt GitHub.
+Voir LICENSE et THIRD-PARTY-NOTICES dans le dépôt GitHub.

@@ -60,6 +60,10 @@ Le dossier portes est `scripts/quality/` (minuscules). Ne pas créer `Scripts/`.
 
 Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
 
+## Licence
+
+La licence du dépôt est `LICENSE` (PolyForm Noncommercial 1.0.0, plus les grants des binaires officiels et des projets générés). Ne pas réintroduire MIT. Ne pas recopier PolyForm dans les templates des projets générés.
+
 ## Git
 
 Commit, push, PR, merge : seulement sur demande explicite.

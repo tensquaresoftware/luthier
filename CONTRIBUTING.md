@@ -4,6 +4,14 @@ Thank you for contributing to Luthier — a **one-shot JUCE/CMake starter projec
 
 For architecture and module contracts, see [docs/dev/architecture.md](docs/dev/architecture.md). For end-user documentation (including JUCE/CMake context and Luthier usage), see [docs/user/user-manual.md](docs/user/user-manual.md) (English) or [docs/user/manuel-utilisateur.md](docs/user/manuel-utilisateur.md) (French).
 
+## Contributing Code
+
+By submitting a contribution, you agree that your work is licensed under the same
+terms as the project ([`LICENSE`](LICENSE) — PolyForm Noncommercial 1.0.0 plus the
+additional end-user grant for official binaries and the additional grant for
+generated projects), and that Ten Square Software may relicense or dual-license
+that contribution as part of Luthier.
+
 ## Prerequisites
 
 | Requirement | Notes |

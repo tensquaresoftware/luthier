@@ -28,7 +28,7 @@ INSTALLATION
 FIRST RUN (UNSIGNED BUILD — NOT NOTARIZED)
 ------------------------------------------
 Luthier is not signed with an Apple Developer certificate. That is normal for
-open-source community builds.
+unsigned community builds.
 
 After you download and unzip the archive, macOS may block the first launch.
 The message depends on how the file arrived on your Mac.
@@ -86,9 +86,11 @@ Exit code 0 means bundled templates are reachable.
 
 LICENSE
 -------
-Luthier source code: MIT License.
+Luthier source code: PolyForm Noncommercial License 1.0.0,
+with additional grants for official binaries and generated projects.
+This is source-available, not OSI open source.
 Packaged build includes Qt (PySide6) under LGPLv3.
-See THIRD-PARTY-NOTICES in the GitHub repository.
+See LICENSE and THIRD-PARTY-NOTICES in the GitHub repository.
 
 
 ================================================================================
@@ -119,7 +121,7 @@ INSTALLATION
 PREMIER LANCEMENT (BUILD NON SIGNÉ — NON NOTARISÉ)
 --------------------------------------------------
 Luthier n'est pas signé avec un certificat Apple Developer. C'est normal pour
-un build open source communautaire.
+un build communautaire non signé.
 
 Après téléchargement et décompression, macOS peut bloquer le premier lancement.
 Le message dépend de la façon dont le fichier est arrivé sur votre Mac.
@@ -181,6 +183,8 @@ Code de sortie 0 = les modèles embarqués sont accessibles.
 
 LICENCE
 -------
-Code source Luthier : licence MIT.
+Code source Luthier : PolyForm Noncommercial License 1.0.0,
+avec des grants supplémentaires pour les binaires officiels et les projets générés.
+Source-available, pas open source OSI.
 Le build empaqueté inclut Qt (PySide6) sous LGPLv3.
-Voir THIRD-PARTY-NOTICES dans le dépôt GitHub.
+Voir LICENSE et THIRD-PARTY-NOTICES dans le dépôt GitHub.

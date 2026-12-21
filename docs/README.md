@@ -21,6 +21,7 @@ Contributor setup, architecture, and release process.
 | [release-guide.md](dev/release-guide.md) | GitHub Release assembly with `publish/prepare-release.py` |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Dev environment, pytest, CI, publishing flow |
 | [../CHANGELOG.md](../CHANGELOG.md) | Living changelog of notable product changes (Unreleased) |
+| [../LICENSE](../LICENSE) | PolyForm Noncommercial 1.0.0 plus additional grants for official binaries and generated projects |
 
 ## QA documentation
 
