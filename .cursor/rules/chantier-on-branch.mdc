@@ -1,0 +1,21 @@
+---
+description: Un chantier se fait sur une branche ; main ne reçoit le travail que par PR
+alwaysApply: true
+---
+
+# Chantier sur une branche
+
+Un chantier (feature, fix, doc, pack) se fait sur une branche dédiée, partie de `main` à jour. Un chantier = une branche. Les ajustements du même chantier restent sur cette branche.
+
+Dès qu’un chantier démarre et que le dépôt est encore sur `main` : le dire, proposer un nom de branche. Créer la branche seulement si Guillaume confirme ou l’a déjà demandé.
+
+Avant le premier commit du chantier : être sur la branche. Refuser un commit de chantier sur `main`, sauf demande contraire explicite.
+
+`main` reçoit le travail seulement par merge d’une PR verte. Suivre alors le flux branche → PR du pack famille.
+
+## Exceptions
+
+- Jour 0 : dépôt sans commit. Les premiers commits créent `main`. Ensuite, les chantiers suivants partent d’une branche.
+- Guillaume demande explicitement de travailler ou de committer sur `main`.
+
+Créer une branche n’autorise ni commit, ni push, ni PR. Ces gestes restent sur demande (`commits-on-request.mdc`).

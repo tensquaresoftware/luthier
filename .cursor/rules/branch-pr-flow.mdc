@@ -7,9 +7,9 @@ alwaysApply: true
 
 Adapté à Luthier. Always-on. Sans coller l’overlay BMad du pack.
 
-Quand Guillaume demande une branche ou une feature hors `main` :
+Dès qu’un chantier démarre, ou quand Guillaume demande une branche :
 
-1. Proposer un nom ; créer la branche seulement s’il confirme ou l’a déjà demandé
+1. Suivre `chantier-on-branch.mdc` : proposer un nom ; créer la branche seulement s’il confirme ou l’a déjà demandé
 2. Rappeler en une phrase : travail local → **une** PR Ready en fin → CI `.github/workflows/build-and-test.yml` → merge si PR **et** `main` sont verts (`ci-success`)
 3. Pas de draft PR « pour lancer la CI tôt », sauf demande explicite
 4. Pas de push / PR / merge sans demande (`commits-on-request.mdc`)

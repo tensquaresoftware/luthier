@@ -6,6 +6,7 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Require each chantier to land on a dedicated branch; keep `main` for green PR merges.
 - Align contributor docs and the agent project context with the current tree (`templates/`, `docs/qa/`, pytest-only suite).
 - Keep `MainWindow` as the shell: generate / create-new and preferences import-export now live in dedicated action modules.
 - Expose `plugin_settings.bool_to_cmake` instead of importing a private helper from `render_context`.

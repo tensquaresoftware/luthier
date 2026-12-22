@@ -19,6 +19,7 @@ Produit, à conserver :
 Socle commun, `.cursor/rules/` :
 
 - `commits-on-request.mdc`
+- `chantier-on-branch.mdc`
 - `repo-language.mdc`
 - `comments.mdc`
 - `clean-code-principles.mdc`
@@ -69,4 +70,4 @@ La licence du dépôt est `LICENSE` (PolyForm Noncommercial 1.0.0, plus les gran
 
 ## Git
 
-Commit, push, PR, merge : seulement sur demande explicite.
+Un chantier se fait sur une branche (`chantier-on-branch.mdc`). Commit, push, PR, merge : seulement sur demande explicite.
