@@ -4,7 +4,7 @@ Author: Guillaume DUPONT
 Project: Luthier
 Title: Luthier User Manual
 Version: 1.0
-Product-Version: 1.0.0
+Product-Version: 1.1.0
 Created: 2026-06-26
 Updated: 2026-07-09
 References:
