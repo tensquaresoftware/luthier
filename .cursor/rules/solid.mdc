@@ -27,3 +27,4 @@ Cinq principes. Pas de faux linter « score SOLID ».
 - Porte pack : `scripts/quality/`. Pas de score SOLID.
 - **OCP / LSP / ISP** : surtout en revue, pas en score automatique.
 - SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.
+- Revue courte obligatoire : `quality-review.mdc`. Une porte verte ne suffit plus.

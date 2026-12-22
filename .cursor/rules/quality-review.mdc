@@ -1,0 +1,52 @@
+---
+description: Revue qualité courte obligatoire — SOLID, DRY, KISS, état partagé, refus clair
+alwaysApply: true
+---
+
+# Revue qualité courte
+
+Une porte verte ne suffit plus si SOLID / DRY / KISS sont sales, ou si un état partagé entre threads n’a pas de contrat de sûreté.
+
+Pas de score. Pas de mémoire. Bornée au diff.
+
+## Quand
+
+- Fin de tâche de code.
+- Avant de dire qu’une PR / un merge est prêt (`merge-ready.mdc`).
+
+## Forme obligatoire
+
+```markdown
+## Revue qualité
+
+- Portes : …
+- Build / tests : …
+- SRP : …
+- OCP : …
+- LSP : …
+- ISP : …
+- DIP : …
+- DRY : …
+- KISS : …
+- Chemin critique : …
+- Standards (noms, bornes, format) : …
+- Verdict : propre / sale
+- Refus : oui / non — motif en une phrase
+```
+
+## Refus obligatoire
+
+Refus si l’un de ces points est vrai sur le code touché :
+
+- une classe a deux raisons de changer, ou sert deux acteurs, sans extraction réelle
+- une évolution oblige à recopier une borne ou un contrat déjà nommé ailleurs
+- un override vide casse ce que l’appelant est en droit d’attendre
+- un module dépend d’une surface qu’il n’utilise pas
+- la politique dépend d’un détail concret alors qu’une frontière étroite suffit
+- une duplication confirmée reste en place sans raison
+- le dessin est plus compliqué que le besoin
+- le thread UI Qt, ou un worker, lit ou écrit un état partagé avec un autre thread sans contrat de sûreté
+
+Ce dépôt n’a pas de `processBlock`. Le chemin critique est celui du pack Python : état partagé entre threads ou workers. L’UI Qt reste sur le thread principal. En cas de litige process, `process-clean-code.md` fait foi.
+
+Les portes restent bloquantes. Dossier : `scripts/quality/`. Pas de nouvelle porte pour l’absence de course.

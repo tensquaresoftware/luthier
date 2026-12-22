@@ -23,6 +23,7 @@ Socle commun, `.cursor/rules/` :
 - `comments.mdc`
 - `clean-code-principles.mdc`
 - `solid.mdc`
+- `quality-review.mdc`
 
 Pack Python, `.cursor/rules/` :
 
@@ -45,6 +46,8 @@ bash scripts/quality/run_quality_gate.sh
 ```
 
 Le dossier portes est `scripts/quality/` (minuscules). Ne pas créer `Scripts/`. UI et PyInstaller restent manuels ou smoke.
+
+Fin de tâche : portes, puis revue courte `quality-review.mdc`.
 
 ## Environnement
 

@@ -47,7 +47,7 @@ Fichiers déjà plus longs que ~400, à ne pas découper tant que le diff ne les
 - `publish/prepare-release.py` (~584)
 - `tests/unit/test_preferences.py` (~489)
 
-Fin de tâche de code : `bash scripts/quality/run_quality_gate.sh` depuis la racine, venv installé depuis le lock. Dossier portes : `scripts/quality/`.
+Fin de tâche de code : `bash scripts/quality/run_quality_gate.sh` depuis la racine, venv installé depuis le lock, puis revue courte `quality-review.mdc`. Dossier portes : `scripts/quality/`.
 
 ## Signaux d'alarme
 

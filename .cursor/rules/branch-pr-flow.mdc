@@ -15,4 +15,4 @@ Quand Guillaume demande une branche ou une feature hors `main` :
 4. Pas de push / PR / merge sans demande (`commits-on-request.mdc`)
 5. Le check bloquant est `ci-success` : `quality-gate` puis la matrice tests
 
-Avant merge : suivre `merge-ready.mdc` (`git fetch`, porte locale, croiser GitHub `ci-success`).
+Avant merge : suivre `merge-ready.mdc` (`git fetch`, porte locale, revue courte, croiser GitHub `ci-success`).

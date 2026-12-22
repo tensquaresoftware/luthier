@@ -43,4 +43,6 @@ Revue (pas de linter d’acteurs) : si le module touché gagne une nouvelle rais
 
 ## Fin de tâche
 
-`bash scripts/quality/run_quality_gate.sh` depuis la racine. Si une porte échoue : corriger le finding, pas un redesign hors ticket.
+`bash scripts/quality/run_quality_gate.sh` depuis la racine, puis revue courte `quality-review.mdc`. Si une porte échoue : corriger le finding, pas un redesign hors ticket.
+
+Chemin critique : si le code touché partage un état entre threads ou workers, juger l’absence de course. Pas de porte pour ça.

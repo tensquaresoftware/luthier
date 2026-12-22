@@ -11,7 +11,10 @@ Quand Guillaume demande si une PR / un merge / une branche est prête pour `main
 
 1. `git fetch origin main`
 2. Porte locale : `bash scripts/quality/run_quality_gate.sh`
-3. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI est `.github/workflows/build-and-test.yml`. Le check bloquant s’appelle `ci-success`. Un check sauté n’est pas un succès
-4. Verdict en français : oui / non / oui sous conditions, avec les preuves
+3. Revue courte selon `quality-review.mdc`. Verdict exigé : propre, refus non.
+4. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI est `.github/workflows/build-and-test.yml`. Le check bloquant s’appelle `ci-success`. Un check sauté n’est pas un succès
+5. Verdict en français : oui / non / oui sous conditions, avec les preuves
+
+Les seules portes ne suffisent plus à dire « prêt ». SOLID / DRY / KISS et le chemin critique passent par la revue courte, pas par un score.
 
 Ne pas créer de PR ni pusher sauf demande explicite.
