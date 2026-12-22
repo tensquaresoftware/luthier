@@ -1,16 +1,13 @@
 """Main window: top tab bar, page stack, and dynamic action bar."""
 
-import contextlib
-from pathlib import Path
+from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QCloseEvent, QMoveEvent, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
-    QFileDialog,
     QHBoxLayout,
     QMainWindow,
-    QMessageBox,
     QPushButton,
     QStackedWidget,
     QTabBar,
@@ -18,11 +15,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.confirm import confirm_discard_unsaved, confirm_yes_no
+from app.generate_actions import GenerateContext, create_new_project, generate_project
 from app.pages.about import AboutPage
 from app.pages.preferences import PreferencesPage
 from app.pages.project import ProjectPage
 from app.pages.templates import TemplatesPage
+from app.prefs_actions import PrefsContext, export_preferences, import_preferences
 from app.resources import app_icon
 from app.theme import apply_accent_theme
 from app.widgets.status_capsule import (
@@ -38,17 +36,8 @@ from app.widgets.status_capsule import (
 from app.window_geometry import WindowGeometry
 from core import plugin_settings, templates_store
 from core.app_state import AppState
-from core.paths import normalize_portable_path, resolve_dir
 from core.preferences import Preferences
-from core.project_generator import (
-    GENERATE_BLOCKED_MESSAGE,
-    GenerateBlockedError,
-    ProjectGenerator,
-    destination_blocks_generate,
-    resolved_project_dir_for_spec,
-    session_regenerate_eligible,
-)
-from core.project_spec import ProjectSpec
+from core.project_generator import ProjectGenerator
 
 _TABS = ["Project", "Preferences", "Templates", "About"]
 _PROJECT_TAB_INDEX = _TABS.index("Project")
@@ -60,11 +49,7 @@ _MIN_WINDOW_WIDTH = 720
 _MIN_WINDOW_HEIGHT = 720 - 30 - 32
 
 
-def _display_path(path: Path | str) -> str:
-    return normalize_portable_path(str(path))
-
-
-def _make_btn(label: str, object_name: str, slot) -> QPushButton:
+def _make_btn(label: str, object_name: str, slot: Callable[..., object]) -> QPushButton:
     btn = QPushButton(label)
     btn.setObjectName(object_name)
     btn.clicked.connect(slot)
@@ -117,6 +102,32 @@ class MainWindow(QMainWindow):
     def _form_defaults(self) -> dict:
         return self._prefs.seed_dict()
 
+    def _generate_context(self) -> GenerateContext:
+        return GenerateContext(
+            window=self,
+            project_page=self._project_page,
+            generator=self._generator,
+            app_state=self._app_state,
+            set_status=self._set_status_pair,
+            form_defaults=self._form_defaults,
+        )
+
+    def _prefs_context(self) -> PrefsContext:
+        return PrefsContext(
+            window=self,
+            prefs_page=self._prefs_page,
+            app_state=self._app_state,
+            set_status=self._set_status_pair,
+            on_imported=self._on_prefs_imported,
+        )
+
+    def _set_status_pair(self, text: str, ok: bool) -> None:
+        self._set_status(text, ok=ok)
+
+    def _on_prefs_imported(self) -> None:
+        self._defaults = self._prefs.seed_dict()
+        self._apply_accent_theme(self._prefs.accent_color)
+
     def _build_ui(self) -> None:
         central = QWidget()
         layout = QVBoxLayout(central)
@@ -152,7 +163,7 @@ class MainWindow(QMainWindow):
         if isinstance(app, QApplication):
             apply_accent_theme(app, color)
         if self._status_text and self._status_ok:
-            self._status._dismiss.set_tone(True)
+            self._status.set_tone(True)
 
     def _on_section_changed(self, index: int) -> None:
         self._stack.setCurrentIndex(index)
@@ -280,123 +291,17 @@ class MainWindow(QMainWindow):
         self._geometry.stop_and_persist()
         super().closeEvent(event)
 
-    def _remember_prefs_profile_dir(self, path: str) -> None:
-        self._app_state.remember_prefs_profile_dir(path)
-        with contextlib.suppress(OSError):
-            self._app_state.save()
-
     def _on_prefs_import(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Import Preferences",
-            self._app_state.prefs_profile_dir(),
-            "JSON (*.json);;All files (*)",
-        )
-        if not path:
-            return
-        self._remember_prefs_profile_dir(path)
-        ok, message = self._prefs_page.import_from_file(path)
-        if ok:
-            self._defaults = self._prefs.seed_dict()
-            self._apply_accent_theme(self._prefs.accent_color)
-            self._set_status(f"Preferences imported from {_display_path(path)}.", ok=True)
-        else:
-            QMessageBox.warning(self, "Import Preferences", message)
-            self._set_status("Preferences import failed.", ok=False)
+        import_preferences(self._prefs_context())
 
     def _on_prefs_export(self) -> None:
-        start_dir = self._app_state.prefs_profile_dir()
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            "Export Preferences",
-            str(Path(start_dir) / "preferences.json"),
-            "JSON (*.json);;All files (*)",
-        )
-        if not path:
-            return
-        self._remember_prefs_profile_dir(path)
-        ok, message = self._prefs_page.export_to_file(path)
-        if ok:
-            self._set_status(f"Preferences exported to {_display_path(path)}.", ok=True)
-        else:
-            QMessageBox.warning(self, "Export Preferences", message)
-            self._set_status("Preferences export failed.", ok=False)
+        export_preferences(self._prefs_context())
 
     def _on_generate(self) -> None:
-        spec = self._project_page.spec()
-        dest = spec.host_destination_dir().strip()
-        if not dest or resolve_dir(dest) is None:
-            chosen = QFileDialog.getExistingDirectory(
-                self,
-                "Choose destination folder",
-                self._app_state.dialog_start_dir(dest),
-            )
-            if not chosen:
-                return
-            self._project_page.set_destination(chosen)
-            spec = self._project_page.spec()
-            if not self._project_page.is_valid():
-                return
-        project_dir = resolved_project_dir_for_spec(spec)
-        if destination_blocks_generate(project_dir):
-            last_generated = self._app_state.last_generated_project_dir()
-            if session_regenerate_eligible(project_dir, last_generated):
-                message = (
-                    f'This will replace everything in "{spec.project_name}" except the '
-                    ".git folder. Any changes you made in Finder or your IDE since the "
-                    "last generation will be lost. Continue?"
-                )
-                if not confirm_yes_no(
-                    self,
-                    "Regenerate Project",
-                    message,
-                    default_yes=False,
-                ):
-                    return
-                self._run_generation(spec, allow_overwrite=True)
-                return
-            self._set_status(GENERATE_BLOCKED_MESSAGE, ok=False)
-            QMessageBox.warning(self, "Generate Project", GENERATE_BLOCKED_MESSAGE)
-            return
-        self._run_generation(spec)
+        generate_project(self._generate_context())
 
     def _on_create_new_project(self) -> None:
-        if self._project_page.is_dirty() and not confirm_discard_unsaved(
-            self,
-            "Create New Project",
-            "The project form has unsaved changes. Discard them and start a new project?",
-        ):
-            return
-        self._project_page.reset(self._form_defaults())
-        self._set_status("New project — defaults from Preferences.", ok=True)
-
-    def _run_generation(self, spec: ProjectSpec, *, allow_overwrite: bool = False) -> None:
-        try:
-            project_dir = self._generator.generate(spec, allow_overwrite=allow_overwrite)
-        except GenerateBlockedError as error:
-            self._set_status(error.message, ok=False)
-            QMessageBox.warning(self, "Generate Project", error.message)
-            return
-        except Exception as error:
-            self._set_status(f"Generation failed: {error}", ok=False)
-            return
-        self._project_page.load(spec)
-        self._app_state.remember_parent(spec.host_destination_dir())
-        self._app_state.remember_generated_project(project_dir)
-        try:
-            self._app_state.save()
-        except OSError as error:
-            verb = "regenerated" if allow_overwrite else "generated"
-            self._set_status(
-                f"Project {verb} at "
-                f"{_display_path(project_dir)} — could not remember folder: {error}",
-                ok=False,
-            )
-            return
-        if allow_overwrite:
-            self._set_status(f"Project regenerated at {_display_path(project_dir)}", ok=True)
-        else:
-            self._set_status(f"Project generated at {_display_path(project_dir)}", ok=True)
+        create_new_project(self._generate_context())
 
     def _set_status(self, text: str, ok: bool) -> None:
         self._status_text = text

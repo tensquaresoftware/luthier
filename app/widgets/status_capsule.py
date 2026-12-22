@@ -213,6 +213,10 @@ class StatusCapsule(QFrame):
         self._build_ui()
         self.setVisible(False)
 
+    def set_tone(self, ok: bool) -> None:
+        self._ok = ok
+        self._dismiss.set_tone(ok)
+
     def set_message(self, text: str, ok: bool) -> None:
         self._full_text = text
         self._ok = ok
