@@ -118,7 +118,7 @@ def test_seed_dict_maps_project_form_keys(tmp_path):
     assert seed["manufacturerName"] == "Seed Co"
     assert seed[host_dest] == "/seed/dest"
     assert seed["pluginFormats"] == "VST3"
-    assert seed["manufacturer"] == "Seed Co"
+    assert "manufacturer" not in seed
     assert "accentColor" not in seed
 
 

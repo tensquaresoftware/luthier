@@ -420,7 +420,6 @@ class Preferences:
         }
         for key in WORKSPACE_KEYS:
             seed[key] = self.get(key)
-        seed["manufacturer"] = seed["manufacturerName"]
         return seed
 
     def apply_form(self, identity: dict, workspace: dict, artefacts: dict) -> None:
