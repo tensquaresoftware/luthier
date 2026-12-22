@@ -232,7 +232,7 @@ Workshop ceilings (same as `.cursor/rules/clean-code.mdc` and `CONTRIBUTING.md`)
 | Nesting | 4 |
 | Useful `.py` file | ~400 lines |
 
-200 lines is a reading target. Files already longer than ~400 (`app/main_window.py`, `publish/prepare-release.py`, `tests/unit/test_preferences.py`) stay unsplit unless the diff grows them.
+200 lines is a reading target. Boy Scout stays limited to the ticket diff.
 
 Priority when conflicts: **correctness > KISS/YAGNI > SOLID > premature DRY**
 

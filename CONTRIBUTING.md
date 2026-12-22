@@ -127,7 +127,7 @@ Luthier follows a mandatory **3-phase process** (Design → Implementation → A
 | Nesting | 4 |
 | Useful `.py` file | ~400 lines |
 
-200 lines is a reading target. Files already longer than ~400 (`app/main_window.py`, `publish/prepare-release.py`, `tests/unit/test_preferences.py`) stay unsplit unless the diff grows them.
+200 lines is a reading target. Boy Scout stays limited to the ticket diff.
 
 Principles: KISS, YAGNI, ETC, DRY/WET, CQS, Boy Scout (ticket diff only). Priority when conflicts arise: **correctness > KISS/YAGNI > SOLID > premature DRY**.
 

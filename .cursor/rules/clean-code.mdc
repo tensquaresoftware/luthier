@@ -27,13 +27,7 @@ Ne pas coller lizard C++. La porte Python est un script mince (`ast`) ; ruff `C9
 
 ## Boy Scout
 
-Uniquement la zone du ticket. Un fichier historique trop long, si le diff ne l’agrandit pas, n’est pas à « nettoyer tant qu’on y est ». Dette = chore séparée.
-
-Fichiers déjà plus longs que ~400, à ne pas découper tant que le diff ne les fait pas grossir :
-
-- `app/main_window.py` (~550)
-- `publish/prepare-release.py` (~584)
-- `tests/unit/test_preferences.py` (~489)
+Uniquement la zone du ticket. Un fichier trop long, si le diff ne l’agrandit pas, n’est pas à « nettoyer tant qu’on y est ». Dette = chore séparée.
 
 ## Croissance de module
 

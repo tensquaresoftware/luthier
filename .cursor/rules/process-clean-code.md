@@ -41,12 +41,6 @@ Mêmes chiffres que `clean-code.mdc`, `CONTRIBUTING.md` et `_bmad-output/project
 
 200 lignes = cible de lecture, pas une porte.
 
-Fichiers déjà plus longs que ~400, à ne pas découper tant que le diff ne les fait pas grossir :
-
-- `app/main_window.py` (~550)
-- `publish/prepare-release.py` (~584)
-- `tests/unit/test_preferences.py` (~489)
-
 Fin de tâche de code : `bash scripts/quality/run_quality_gate.sh` depuis la racine, venv installé depuis le lock, puis revue courte `quality-review.mdc`. Dossier portes : `scripts/quality/`.
 
 ## Signaux d'alarme
