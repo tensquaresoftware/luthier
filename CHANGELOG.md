@@ -6,6 +6,12 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Align contributor docs and the agent project context with the current tree (`templates/`, `docs/qa/`, pytest-only suite).
+- Keep `MainWindow` as the shell: generate / create-new and preferences import-export now live in dedicated action modules.
+- Expose `plugin_settings.bool_to_cmake` instead of importing a private helper from `render_context`.
+- Seed the project form from `manufacturerName` only; drop the unused `manufacturer` alias on `Preferences.seed_dict()`.
+- Split palette helpers (`app/theme.py`) from stylesheet fragments (`app/theme_styles.py`).
+
 ## [1.1.0] - 2026-12-22
 
 - Level Python workshop quality across the tree: extract named responsibilities, name recopied bounds, annotate public functions, and drop stale long-file exceptions.

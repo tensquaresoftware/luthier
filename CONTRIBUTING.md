@@ -94,7 +94,7 @@ On Windows: `.venv\Scripts\python.exe publish/build-dist.py`
 | Windows | `dist/Luthier/Luthier.exe` + `_internal/` | included in `publish/build-dist.py` |
 | Linux | `dist/Luthier/Luthier` + `_internal/` | included in `publish/build-dist.py` |
 
-Options: `--skip-icons`, `--skip-check`. There is no separate debug bundle — use `python main.py` for day-to-day development.
+Options: `--skip-icons`, `--skip-check`. There is no separate debug bundle — use `.venv/bin/python main.py` for day-to-day development.
 
 PyInstaller 6+ uses an onedir layout on Windows and Linux (`_internal/` subdirectory). A full bundle build may take several minutes — treat it as an optional extended step after the core dev loop. Windows x64 and Linux x86_64 bundles were validated manually in Story 4.2 (2026-06-26).
 
@@ -108,7 +108,6 @@ PyInstaller 6+ uses an onedir layout on Windows and Linux (`_internal/` subdirec
 - **`tests/unit/`** — primarily pure `core/` logic; some modules use `tmp_path` for file I/O.
 - **`tests/integration/`** — round-trip generation with pytest's `tmp_path` fixture.
 - **`tests/integration/test_frozen_bundle.py`** — validates the PyInstaller bundle when `dist/` exists; **skipped automatically** when no bundle is present. Do not be alarmed by these skips during normal development.
-- Legacy `tests/test_story_*.py` unittest modules are still collected by pytest — no need to run them separately.
 - Configuration: `pyproject.toml` (`[tool.pytest.ini_options]`) is the only pytest config; it sets `testpaths = tests`, `pythonpath = .`, and `python_files = test_*.py`.
 - End-of-task gate: `bash scripts/quality/run_quality_gate.sh` (ruff check/format, pyright standard, pytest, comment / layer / machine-path gates).
 
@@ -151,7 +150,7 @@ Follow [`.cursor/rules/process-clean-code.md`](.cursor/rules/process-clean-code.
 
 | Path | Casing | Contents |
 |------|--------|----------|
-| `docs/` | lowercase | End-user docs and QA checklists (`user/`, `tests/`) |
+| `docs/` | lowercase | End-user docs and QA procedures (`user/`, `dev/`, `qa/`) |
 | `templates/` | lowercase | Bundled JUCE project templates (`Source/`, `CMake/` stay PascalCase) |
 | `resources/` | lowercase | Logos and static assets (`icons/` for app icon files) |
 | `build/` | lowercase | `luthier.spec`, PyInstaller workpath |
@@ -164,7 +163,7 @@ Do not use a separate `Docs/` folder — keep documentation assets in lowercase 
 
 ## Product reference (`_bmad-output/`)
 
-The `_bmad-output/` folder is the BMad planning and implementation artifact store — **authoritative for product intent**, including contributor architecture reference (`architecture.md`). End-user and QA docs live in `docs/`; do not duplicate PRD or epics content into either tree.
+The `_bmad-output/` folder is the BMad planning and implementation artifact store — **authoritative for product intent**. Contributor architecture lives in [`docs/dev/architecture.md`](docs/dev/architecture.md). End-user and QA docs live in `docs/`; do not duplicate PRD or epics content into either tree.
 
 | Document | Path |
 |----------|------|
@@ -196,7 +195,7 @@ Luthier **1.0.0** is the first public release (July 2026). The repository is **p
 
 Pre-1.0 development deliberately removed legacy code paths (scaffold-only pivot). That one-time clean break does **not** apply to post-1.0 maintenance.
 
-When you change persisted JSON, the sidecar format, or `Templates/`, add or update regression tests under `tests/`. See also [`_bmad-output/project-context.md`](_bmad-output/project-context.md) (AI/dev quick reference).
+When you change persisted JSON, the sidecar format, or `templates/`, add or update regression tests under `tests/`. See also [`_bmad-output/project-context.md`](_bmad-output/project-context.md) (AI/dev quick reference).
 
 ## CI
 

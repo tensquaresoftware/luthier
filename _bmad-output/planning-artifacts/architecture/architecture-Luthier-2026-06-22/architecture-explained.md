@@ -157,11 +157,11 @@ See **architecture-spine** AD-5 and [`architecture.md`](../../architecture.md#pr
 
 ### Status (Epic 3 complete)
 
-Luthier has a pytest suite: **`tests/unit/`** (pure `core/` logic, no Qt widgets) and **`tests/integration/`** (full generate → read round-trip, CMake configure on matching hosts, frozen bundle smoke where built). Legacy **`tests/test_story_*.py`** unittest files remain for some reader paths; prefer pytest for new coverage.
+Luthier has a pytest suite: **`tests/unit/`** (pure `core/` logic, no Qt widgets) and **`tests/integration/`** (full generate → sidecar fidelity, CMake configure on matching hosts, frozen bundle smoke where built). Prefer pytest for new coverage.
 
 ### What we still don't test
 
-Qt pages (`ProjectPage`, `MainWindow`…) — graphical widget tests are out of scope (AD-6). CI workflow (GitHub Actions) is not set up yet.
+Qt pages (`ProjectPage`, `MainWindow`…) — graphical widget tests are out of scope (AD-6). CI runs the quality gate, then ruff / pyright / pytest on three OS families.
 
 ---
 
@@ -173,7 +173,7 @@ Qt pages (`ProjectPage`, `MainWindow`…) — graphical widget tests are out of 
 
 ### Current rule (AD-7 revised — Epic 5.3)
 
-**`juce_dir` is a field on `ProjectSpec`** (JSON key `juceDir`). It is written to `.luthier.json`, round-trips on Open → Generate, and is edited on the **Project** tab (Choose… next to JUCE directory). **Preferences** holds the **default seed** for new projects only (`Create New Project` / first launch).
+Workspace paths (`destinationDir*`, `juceDir*`) live on `ProjectSpec`. They are written to `.luthier.json` and edited on the **Project** tab. **Preferences** holds the **default seed** for new projects only (`Create New Project` / first launch).
 
 See **architecture-spine** AD-7.
 
@@ -186,14 +186,14 @@ app/  (UI, PySide6)
   ↓
 core/  (business logic, no Qt dependency)
   ↓
-Templates/  (data files)
+templates/  (data files)
 ```
 
 **`core/` must never import anything from `app/`.**
 
 Why? Because if `core/` depends on Qt, unit tests become impossible without a graphical environment. This rule ensures that `core/` stays testable, reusable, and understandable independently of the interface.
 
-`MainWindow` is the only place where errors from `core/` are caught and turned into messages on screen. `core/` raises exceptions; `app/` catches them.
+App action handlers catch errors from `core/` and turn them into messages on screen. `core/` raises exceptions; `app/` catches them.
 
 ---
 

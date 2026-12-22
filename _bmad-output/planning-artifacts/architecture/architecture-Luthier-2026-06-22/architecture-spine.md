@@ -20,7 +20,7 @@ companions: []
 
 **Strict layered architecture** with a typed central model.
 
-Three layers; dependencies flow downward only — `app/` → `core/` → `Templates/`. `core/` never imports from `app/`. `Templates/` is data, not code.
+Three layers; dependencies flow downward only — `app/` → `core/` → `templates/`. `core/` never imports from `app/`. `templates/` is data, not code.
 
 The **`ProjectSpec` dataclass** (`core/project_spec.py`) is the sole cross-layer contract: every layer that produces or consumes project data speaks `ProjectSpec`, never a raw `dict`.
 
@@ -28,7 +28,7 @@ The **`ProjectSpec` dataclass** (`core/project_spec.py`) is the sole cross-layer
 graph TD
   app["app/ — UI (PySide6)"]
   core["core/ — Business logic"]
-  tmpl["Templates/ — File templates"]
+  tmpl["templates/ — File templates"]
   tests["tests/ — pytest"]
 
   app --> core
@@ -109,7 +109,7 @@ graph TD
 | Token placeholders (C++ sources) | `@KEY@` form only; files remain valid C++ without substitution |
 | File encoding | `encoding="utf-8"` on every `open()` / `read_text()` / `write_text()` |
 | OS paths | `QStandardPaths` only; never hardcode `~/Library` or platform paths |
-| Error propagation | `core/` raises standard Python exceptions (no custom hierarchy yet); `MainWindow` is the single catch boundary for user-visible errors; bare `except Exception` is acceptable only in `MainWindow` action handlers |
+| Error propagation | `core/` raises standard Python exceptions (no custom hierarchy yet); app action handlers are the catch boundary for user-visible errors; bare `except Exception` is acceptable only in those handlers |
 | Comments | Only for non-obvious *why* (hidden constraint, workaround, subtle invariant); never document *what* |
 
 ## Stack
@@ -138,16 +138,19 @@ Luthier/
     rendering.py               # render() [str.format] + render_tokens() [@KEY@]
     templates_store.py         # read/write/reset user source template overrides
   app/
-    main_window.py             # QMainWindow: tab bar, stack, generate actions
-    theme.py                   # Palette + build_stylesheet() — single QSS source
+    main_window.py             # QMainWindow shell: tab bar, stack, status, action bar
+    generate_actions.py        # Generate, regenerate, Create New Project
+    prefs_actions.py           # Preferences import / export
+    theme.py                   # Palette + public build_stylesheet()
+    theme_styles.py            # QSS fragments
     pages/                     # one file per tab/section; emit validityChanged
     widgets/                   # reusable field widgets (ValidatedField, ComboField…)
   tests/
     unit/                      # pure core/ functions — no I/O, no Qt
     integration/               # ProjectSpec generation + sidecar with tmp_path
-  Templates/                   # bundled JUCE project templates (versioned in repo)
-  Resources/                   # luthier.svg
-  Build/                       # luthier.spec (PyInstaller)
+  templates/                   # bundled JUCE project templates (versioned in repo)
+  resources/                   # logos and app icons
+  build/                       # luthier.spec (PyInstaller)
   requirements.txt             # PySide6
   requirements-dev.txt         # -r requirements.txt, PyInstaller, pytest
 ```

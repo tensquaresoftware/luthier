@@ -41,7 +41,7 @@ graph TD
 ```
 User fills form (ProjectPage)
   → ProjectPage.spec() → ProjectSpec
-  → MainWindow._on_generate()
+      → MainWindow._on_generate() → generate_actions.generate_project()
       → ProjectGenerator.generate(spec)
           → render_context.build_context(spec)  → dict for str.format
           → render_context.build_tokens(spec)   → dict for @KEY@ replace
@@ -89,12 +89,13 @@ Context is built by [`render_context.build_context()`](../../core/render_context
 
 ### Pass 2 — `_TOKENIZED` (@KEY@ replace)
 
-[`rendering.render_tokens()`](../../core/rendering.py) replaces `@KEY@` placeholders. Only two tokens exist:
+[`rendering.render_tokens()`](../../core/rendering.py) replaces `@KEY@` placeholders. Three tokens exist:
 
 | Token | Source field |
 |-------|--------------|
 | `@PROJECT_NAME@` | `spec.project_name` |
 | `@PROJECT_DISPLAY_NAME@` | `spec.project_display_name` |
+| `@CREATE_BUSES_PROPERTIES_BODY@` | `plugin_settings.buses_properties_body(...)` |
 
 Files:
 
@@ -103,7 +104,7 @@ Files:
 - `Source/PluginEditor.h`
 - `Source/PluginEditor.cpp`
 
-C++ templates must remain **valid C++ without substitution** — tokens are optional display names only.
+C++ templates must remain **valid C++ without substitution** where possible; `@CREATE_BUSES_PROPERTIES_BODY@` is replaced at generation time.
 
 ### Verbatim — `_VERBATIM`
 
@@ -174,7 +175,6 @@ Strategy (AD-6):
 - **331 tests** collected (3 skipped when frozen bundle or host-specific CMake unavailable); scaffold-only semantics — sidecar read via `ProjectSpec.from_dict()` asserts write-only generation fidelity, not app reload.
 - `tests/integration/test_frozen_bundle.py` — validates PyInstaller output when `dist/` exists on the current host; skipped when no bundle is present.
 - `tests/integration/test_cmake_cross_platform.py` — CMake configure validation on generated projects; Windows and Linux configure tests run only on matching hosts (validated 2026-06-26).
-- Legacy `tests/test_story_*.py` unittest modules remain collected.
 - Dev install: `python -m pip install -r requirements.lock`.
 
 Run: `bash scripts/quality/run_quality_gate.sh` or `.venv/bin/python -m pytest`. End of task: quality gate.

@@ -33,16 +33,22 @@ _Critical rules and patterns for Luthier. Focus on non-obvious details that prev
 Luthier/
 ├── main.py                        # Entry point: QApplication + MainWindow
 ├── app/
-│   ├── main_window.py             # QMainWindow: tab bar, page stack, bottom bar
-│   ├── theme.py                   # Palette + build_stylesheet() — single source of truth for all QSS
+│   ├── main_window.py             # QMainWindow shell: tab bar, page stack, status, action bar
+│   ├── generate_actions.py        # Generate, regenerate, Create New Project
+│   ├── prefs_actions.py           # Preferences import / export
+│   ├── theme.py                   # Palette, accent state, public build_stylesheet()
+│   ├── theme_styles.py            # QSS fragments assembled by build_stylesheet()
 │   ├── qss.py                     # repolish() helper
 │   ├── resources.py               # Resource helpers
+│   ├── window_geometry.py         # Window size, position, maximized restore
 │   ├── pages/
 │   │   ├── project.py             # ProjectPage (QScrollArea) — composes all sections
 │   │   ├── project_info.py        # ProjectInfoPage — identity fields + bundle ID
 │   │   ├── plugin_type.py         # PluginTypePage — radio buttons (synth/effect/midi)
+│   │   ├── plugin_characteristics.py
 │   │   ├── formats.py             # FormatsPage — checkboxes (AU/VST3/Standalone)
 │   │   ├── compilation.py         # CompilationSection — C++ std, defs, include paths
+│   │   ├── workspace.py           # WorkspaceSection — destination and JUCE paths
 │   │   ├── artefacts.py           # ArtefactsSection — copy settings, per-OS paths
 │   │   ├── preferences.py         # PreferencesPage — identity defaults + artefact defaults
 │   │   ├── templates.py           # TemplatesPage — C++ source template editor
@@ -54,20 +60,27 @@ Luthier/
 │       ├── combo_field.py         # ComboField — label + QComboBox row
 │       ├── text_area_field.py     # TextAreaField — label + QPlainTextEdit
 │       ├── save_bar.py            # SaveBar — save/reset button row
+│       ├── status_capsule.py      # Status bar pill + dismiss
 │       └── cpp_highlighter.py     # C++ syntax highlighter (regex-based)
 ├── core/
+│   ├── project_spec.py            # ProjectSpec — sole cross-layer contract
 │   ├── project_generator.py       # ProjectGenerator — orchestrates generation
 │   ├── project_writer.py          # ProjectWriter — writes files from templates
 │   ├── render_context.py          # build_context() + build_tokens() — data for templates
 │   ├── rendering.py               # render() [str.format] + render_tokens() [@KEY@]
-│   ├── plugin_settings.py         # Pure functions: flags_for_type, bundle_id, categories
+│   ├── plugin_settings.py         # flags_for_type, bundle_id, bool_to_cmake, categories
 │   ├── validation.py              # Pure field validators → (bool, str) tuples
 │   ├── preferences.py             # Preferences — JSON persistence in OS config dir
 │   ├── app_state.py               # AppState — last-used parent dir (separate from prefs)
+│   ├── project_form_state.py      # Dirty-guard snapshots for Create New Project
+│   ├── json_files.py              # Atomic JSON text writes
+│   ├── paths.py                   # Portable path helpers
+│   ├── display.py                 # UI-bound string helpers
+│   ├── accent_colors.py           # Accent colour presets
 │   └── templates_store.py         # Read/write/reset C++ source template overrides
-├── Templates/                     # Bundled project templates (versioned in repo)
+├── templates/                     # Bundled project templates (versioned in repo)
 │   ├── CMakeLists.txt             # str.format template ({{ }} for CMake literal braces); USER OPTIONS at top
-│   ├── CMakeUserPresets.json      # verbatim copy
+│   ├── CMakeUserPresets.json      # str.format template (artefact path injection)
 │   ├── README.md
 │   ├── .gitignore / .cursorrules  # verbatim copies
 │   ├── .vscode/                   # settings/tasks/launch: str.format; extensions: verbatim
@@ -82,10 +95,11 @@ Luthier/
 │   └── luthier.spec               # PyInstaller spec
 ├── docs/
 │   ├── user/                      # End-user manuals (EN/FR)
-│   └── tests/                     # QA checklists
+│   ├── dev/                       # Contributor architecture and release guide
+│   └── qa/                        # Manual QA procedures and archives
 ├── luthier.png                    # Logo (README)
 ├── _bmad-output/
-│   ├── architecture.md            # Contributor architecture reference
+│   ├── architecture.md            # Pointer to docs/dev/architecture.md
 │   ├── project-context.md
 │   └── planning-artifacts/
 ├── AGENTS.md                      # Agent instructions (French)
@@ -105,7 +119,7 @@ Luthier/
 ```
 User fills form (ProjectPage)
   → ProjectPage.spec() → ProjectSpec
-  → MainWindow._on_generate()
+  → MainWindow._on_generate() → generate_actions.generate_project()
       → (optional) destination folder picker
       → destination_blocks_generate(project_dir)?
           → if non-empty AND NOT session same-path carve-out → status error + QMessageBox.warning → STOP
@@ -128,7 +142,7 @@ Preferences.accent_color → apply_accent_theme() on all tabs
 
 | Pass | Files | Method | Key Format | Purpose |
 |------|-------|--------|-----------|---------|
-| str.format | CMakeLists.txt, *.cmake, .vscode/*.json, README.md | `rendering.render()` | `{key}` | CMake/JSON templates |
+| str.format | CMakeLists.txt, CMakeUserPresets.json, .vscode/*.json, README.md | `rendering.render()` | `{key}` | CMake/JSON templates |
 | Token replace | Source/*.{h,cpp} | `rendering.render_tokens()` | `@KEY@` | C++ stays valid without substitution |
 
 In str.format templates, literal CMake braces must be doubled: `${{VAR}}` renders as `${VAR}`.
@@ -169,7 +183,7 @@ Navigation is a **`QTabBar`** at the top (not a sidebar). Tabs: `["Project", "Pr
 
 ### Section Composition
 
-`ProjectPage` (QScrollArea) composes sections using `Section(title, body_widget)`. Each section widget is standalone and reusable. Sections: Project Info, Plugin Type, Formats, Compilation, Artefacts.
+`ProjectPage` (QScrollArea) composes sections using `Section(title, body_widget)`. Each section widget is standalone and reusable. Sections: Project Info, Plugin Type & Characteristics, Formats, Compilation, Workspace, Artefacts.
 
 ### Validated Fields
 
@@ -187,11 +201,11 @@ Pages emit `validityChanged = Signal(bool)`. `MainWindow` connects to `ProjectPa
 
 ### QSS Theming
 
-All styling is in `app/theme.py:build_stylesheet()`. The `Palette` class defines all colours. `kMainColor_ = "#FF6633"` is the single accent source.
+Palette and accent state live in `app/theme.py`. Stylesheet fragments live in `app/theme_styles.py`. `build_stylesheet()` remains the public entry. Accent colour comes from Preferences, not a hardcoded orange.
 
-Orange action buttons use `objectName`: `#GenerateButton`, `#SaveButton`, `#ActionButton`.
+Action buttons use `objectName`: `#GenerateButton`, `#SaveButton`, `#ActionButton`.
 
-Status labels: `#StatusOk` (green) / `#StatusErr` (red). Apply with `repolish()` after changing `objectName` property.
+Status uses `StatusCapsule` (`#StatusCapsule[state="ok"|"err"]`). Apply with `repolish()` after changing a dynamic property.
 
 Dynamic property states (e.g., `#FieldMark[state="ok"]`) require `repolish(widget)` after `setProperty(...)`.
 
@@ -199,7 +213,7 @@ SVG icons (checkbox tick, combo caret) are written to the OS cache dir at startu
 
 ### PyInstaller Frozen Assets
 
-When frozen, `sys._MEIPASS` is set. `templates_dir()` in `project_generator.py` resolves `sys._MEIPASS / "Templates"`. The spec bundles `Templates/` and `Resources/luthier.svg`. Qt SVG plugins are included for the logo.
+When frozen, `sys._MEIPASS` is set. `templates_dir()` in `project_generator.py` resolves `sys._MEIPASS / "templates"`. The spec bundles `templates/` and `resources/` (logos and icons). Qt SVG plugins are included for the About logo.
 
 ---
 
@@ -208,8 +222,8 @@ When frozen, `sys._MEIPASS` is set. `templates_dir()` in `project_generator.py` 
 ### Python
 
 - Public Python floor: **3.11**. Maintainer machine: **3.14**
-- Annotations are **minimal in the tree today**. Do not annotate the whole tree in a rules ticket. A **new diff** follows [`.cursor/rules/python-standards.mdc`](../.cursor/rules/python-standards.mdc): public functions get parameter and return annotations
-- Existing `Optional[X]` from `typing` may stay until a touched public signature is updated
+- Public functions in `app/`, `core/`, `publish/`, `scripts/`, `build/`, and `main.py` are annotated. A **new diff** follows [`.cursor/rules/python-standards.mdc`](../.cursor/rules/python-standards.mdc): public functions get parameter and return annotations
+- Tests may stay lightly annotated unless the touched public helper is part of the diff
 - All file I/O: `encoding="utf-8"` explicitly
 - No f-strings in QSS (already uses f-string in `build_stylesheet`; keep existing pattern)
 - `QStandardPaths` for all OS-specific paths (config, cache) — never hardcode `~/Library` etc.
@@ -245,7 +259,7 @@ Priority when conflicts: **correctness > KISS/YAGNI > SOLID > premature DRY**
 - Validators: `validate_<field_name>(value: str) -> ValidationResult`
 - Form keys (dict keys from `.values()`): `camelCase` (matches CMake template placeholders)
 - Git commits: English only
-- Folder names at project root: `PascalCase` (except Python packages `app/`, `core/`)
+- Folder names at project root: lowercase (`app/`, `core/`, `templates/`, `docs/`, `scripts/`)
 
 ### Backward Compatibility (post-1.0.0 — MANDATORY)
 
@@ -258,7 +272,7 @@ Apply on each PR / story:
 | **`preferences.json`** | Existing keys keep meaning and valid defaults; new keys optional; never rename/remove without migration |
 | **`app_state.json`** | Same — tolerate missing keys on read; never break window restore or path memory |
 | **`.luthier.json` sidecar** | `ProjectSpec.to_dict()` shape is a public contract for generated projects and external tools; additive fields only in minor/patch |
-| **`Templates/` output** | Generated skeletons from 1.0.0 must still configure/build; template token/placeholder renames need compat shims or a major bump |
+| **`templates/` output** | Generated skeletons from 1.0.0 must still configure/build; template token/placeholder renames need compat shims or a major bump |
 | **`core/` public API** | Validators, `ProjectSpec`, generation pipeline — no silent breaking signature or semantics in patch/minor |
 | **Frozen bundles** | PyInstaller users on an older `X.Y.Z` must not break when upgrading within the same major |
 
@@ -280,7 +294,7 @@ Comments only for **non-obvious WHY** (hidden constraint, workaround, subtle inv
 
 ### Template Authoring
 
-When modifying `Templates/CMakeLists.txt` or `*.cmake`:
+When modifying `templates/CMakeLists.txt` or `*.cmake`:
 - All CMake variable references become `${{VAR}}` (double-brace to survive `str.format`)
 - All project values use single braces: `{projectName}`, `{cxxStandard}`, etc.
 - Optional blocks (headerSearchPaths, extraDefinitionsBlock) are injected as pre-formatted multiline strings or empty strings — never conditional in the template itself
@@ -296,12 +310,12 @@ When modifying Source templates:
 These were identified during brownfield analysis and represent the main refactoring targets:
 
 1. **Test coverage** — core validators, generation pipeline, and write-only sidecar covered by `tests/unit/` and `tests/integration/`; Qt widget tests remain manual (AD-6)
-2. **`ProjectWriter._reset_project_dir()` is destructive** — replaces the project dir on generation, but users cannot trigger overwrite on non-empty dirs (Story 9.2 hard block); empty-dir replace remains for first-time scaffold into an empty folder
+2. **Generate guard** — non-empty destination is blocked, except same-session regenerate after confirm; `ProjectWriter` writes through a temp tree
 3. **Preferences auto-save** — `PreferencesPage` auto-saves on valid edit; Generate no longer writes `preferences.json` (Story 5.4)
-4. **`MainWindow` orchestration is wide** — handles generation, status, prefs, templates: borderline single responsibility
+4. **`MainWindow` is the shell** — generate / create-new live in `app/generate_actions.py`; preferences import/export live in `app/prefs_actions.py`
 5. **JUCE dir on Project tab** — exposed via `FolderField`; persisted on `ProjectSpec` / `.luthier.json` sidecar (write-only)
 6. **`_field_specs` and `_pref_specs` are long data tables** — acceptable as pure data (complexity 1); current workshop ceilings, not the former 15-line regime
-7. **`build_stylesheet()` is a long QSS string** — acceptable as pure data; matches pre-existing pattern
+7. **QSS fragments** — assembled by `app/theme_styles.py`; `app/theme.py` keeps palette and accent state
 8. **No error boundary for template rendering** — `str.format` with a malformed template raises `KeyError`; not caught gracefully
 9. **`ProjectPage.config()` returns artefact values only** — naming is misleading; `config` sounds like "all settings" but is only the copy/artefact half
 
