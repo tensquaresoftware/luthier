@@ -23,7 +23,7 @@ def _cmake_quoted(value: str) -> str:
 
 
 def characteristics_cmake_context(spec: ProjectSpec) -> dict:
-    to_cmake = plugin_settings._bool_to_cmake
+    to_cmake = plugin_settings.bool_to_cmake
     return {
         "isSynth": to_cmake(spec.is_synth),
         "isMidiEffect": to_cmake(spec.is_midi_effect),

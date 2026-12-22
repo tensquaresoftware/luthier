@@ -135,7 +135,7 @@ def _midi_count_as_int(value: object) -> int:
     raise TypeError
 
 
-def _bool_to_cmake(value: bool) -> str:
+def bool_to_cmake(value: bool) -> str:
     return "TRUE" if value else "FALSE"
 
 
@@ -174,10 +174,10 @@ def buses_properties_body(is_synth: bool, is_midi_effect: bool, audio_io_preset:
 def flags_for_type(type_key: str) -> dict:
     chars = preset_characteristics(type_key)
     return {
-        "isSynth": _bool_to_cmake(chars["is_synth"]),
-        "isMidiEffect": _bool_to_cmake(chars["is_midi_effect"]),
-        "needsMidiInput": _bool_to_cmake(chars["needs_midi_input"]),
-        "needsMidiOutput": _bool_to_cmake(chars["needs_midi_output"]),
+        "isSynth": bool_to_cmake(chars["is_synth"]),
+        "isMidiEffect": bool_to_cmake(chars["is_midi_effect"]),
+        "needsMidiInput": bool_to_cmake(chars["needs_midi_input"]),
+        "needsMidiOutput": bool_to_cmake(chars["needs_midi_output"]),
     }
 
 

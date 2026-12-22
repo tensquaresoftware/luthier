@@ -10,6 +10,7 @@ from core.plugin_settings import (
     TYPE_INSTRUMENT,
     TYPE_MIDI_EFFECT,
     au_and_vst3_categories,
+    bool_to_cmake,
     bundle_id,
     flags_for_type,
     preset_characteristics,
@@ -80,6 +81,11 @@ def test_bundle_id(manufacturer, project, expected):
 def test_flags_for_type_unknown_raises():
     with pytest.raises(ValueError, match="Unknown plugin type"):
         flags_for_type("Instrument")
+
+
+def test_bool_to_cmake() -> None:
+    assert bool_to_cmake(True) == "TRUE"
+    assert bool_to_cmake(False) == "FALSE"
 
 
 def test_plugin_settings_import_without_qt():
