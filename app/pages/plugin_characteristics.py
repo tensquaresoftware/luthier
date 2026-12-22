@@ -15,8 +15,11 @@ from app.qss import repolish
 from app.widgets.combo_field import ComboField
 from app.widgets.validated_field import make_field_label
 from core.plugin_settings import (
+    DEFAULT_MIDI_COUNT,
     LOCKED_OFF,
     LOCKED_ON,
+    MAX_MIDI_COUNT,
+    MIN_MIDI_COUNT,
     PLUGIN_TYPES,
     TYPE_MIDI_EFFECT,
     audio_io_combo_options,
@@ -35,7 +38,8 @@ _CHARACTERISTIC_LABELS = (
     ("editor_wants_keyboard_focus", "Editor Requires Keyboard Focus"),
 )
 
-_MIDI_COUNT_CHOICES = [str(value) for value in range(1, 17)]
+_MIDI_COUNT_CHOICES = [str(value) for value in range(MIN_MIDI_COUNT, MAX_MIDI_COUNT + 1)]
+_DEFAULT_MIDI_COUNT_TEXT = str(DEFAULT_MIDI_COUNT)
 
 HINT_MAX_WIDTH = 268
 
@@ -59,8 +63,12 @@ class PluginCharacteristicsWidget(QWidget):
         self._preset_type = "instrument"
         self._checkbox_column = self._build_checkbox_column()
         self._audio_io = ComboField("Audio I/O", audio_io_combo_options("instrument"), "stereo")
-        self._midi_ins = ComboField("VST MIDI Inputs", _MIDI_COUNT_CHOICES, "16")
-        self._midi_outs = ComboField("VST MIDI Outputs", _MIDI_COUNT_CHOICES, "16")
+        self._midi_ins = ComboField(
+            "VST MIDI Inputs", _MIDI_COUNT_CHOICES, _DEFAULT_MIDI_COUNT_TEXT
+        )
+        self._midi_outs = ComboField(
+            "VST MIDI Outputs", _MIDI_COUNT_CHOICES, _DEFAULT_MIDI_COUNT_TEXT
+        )
         self._description = QLineEdit()
         self._hint_title = QLabel("Info")
         self._hint_title.setObjectName("PluginTypeHintTitle")
@@ -118,8 +126,8 @@ class PluginCharacteristicsWidget(QWidget):
                     box.setChecked(False)
             self._description.setText(str(data.get("pluginDescription", "")))
             audio_io = normalize_audio_io_preset(str(data.get("audioIoPreset", "stereo")))
-            self._midi_ins.set_value(str(data.get("vstNumMidiIns", 16)))
-            self._midi_outs.set_value(str(data.get("vstNumMidiOuts", 16)))
+            self._midi_ins.set_value(str(data.get("vstNumMidiIns", DEFAULT_MIDI_COUNT)))
+            self._midi_outs.set_value(str(data.get("vstNumMidiOuts", DEFAULT_MIDI_COUNT)))
             self._apply_preset_constraints(type_key)
             self._audio_io.set_value(audio_io)
             self._sync_midi_count_state()
@@ -145,8 +153,8 @@ class PluginCharacteristicsWidget(QWidget):
                 self._checks[key].setChecked(value)
             self._checks["editor_wants_keyboard_focus"].setChecked(False)
             self._description.clear()
-            self._midi_ins.set_value("16")
-            self._midi_outs.set_value("16")
+            self._midi_ins.set_value(_DEFAULT_MIDI_COUNT_TEXT)
+            self._midi_outs.set_value(_DEFAULT_MIDI_COUNT_TEXT)
             self._apply_preset_constraints(type_key)
             self._audio_io.set_value(preset_audio_io(type_key))
             self._sync_midi_count_state()

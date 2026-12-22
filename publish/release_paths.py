@@ -7,6 +7,7 @@ from pathlib import Path
 
 CHECKSUM_FILE = "SHA256SUMS.txt"
 NOTES_FILE = "RELEASE_NOTES.md"
+BYTES_PER_MIB = 1024 * 1024
 
 
 @dataclass(frozen=True)

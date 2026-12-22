@@ -1,5 +1,7 @@
 """Unit tests for buses_properties_body — createBusesProperties() C++ generation."""
 
+from typing import NamedTuple
+
 import pytest
 
 from core.plugin_settings import buses_properties_body
@@ -11,28 +13,36 @@ _STEREO_IN = 'withInput("Input", juce::AudioChannelSet::stereo(), true)'
 _MONO_IN = 'withInput("Input", juce::AudioChannelSet::mono(), true)'
 
 
+class BusesPresetCase(NamedTuple):
+    is_synth: bool
+    is_midi_effect: bool
+    preset: str
+    expect_in: str | None
+    expect_out: str | None
+    expect_empty: bool
+
+
 @pytest.mark.parametrize(
-    "is_synth,is_midi_effect,preset,expect_in,expect_out,expect_empty",
+    "case",
     [
-        (False, False, "stereo", _STEREO_IN, _STEREO_OUT, False),
-        (True, False, "stereo", None, _STEREO_OUT, False),
-        (False, False, "mono", _MONO_IN, _MONO_OUT, False),
-        (True, False, "mono", None, _MONO_OUT, False),
-        (True, False, "synth-no-input", None, _STEREO_OUT, False),
-        (False, True, "stereo", None, None, True),
-        (False, False, "midi-effect", None, None, True),
+        BusesPresetCase(False, False, "stereo", _STEREO_IN, _STEREO_OUT, False),
+        BusesPresetCase(True, False, "stereo", None, _STEREO_OUT, False),
+        BusesPresetCase(False, False, "mono", _MONO_IN, _MONO_OUT, False),
+        BusesPresetCase(True, False, "mono", None, _MONO_OUT, False),
+        BusesPresetCase(True, False, "synth-no-input", None, _STEREO_OUT, False),
+        BusesPresetCase(False, True, "stereo", None, None, True),
+        BusesPresetCase(False, False, "midi-effect", None, None, True),
     ],
 )
-def test_buses_properties_body_presets(
-    is_synth, is_midi_effect, preset, expect_in, expect_out, expect_empty
-):
-    body = buses_properties_body(is_synth, is_midi_effect, preset)
-    if expect_empty:
+def test_buses_properties_body_presets(case: BusesPresetCase) -> None:
+    body = buses_properties_body(case.is_synth, case.is_midi_effect, case.preset)
+    if case.expect_empty:
         assert body == _EMPTY
         return
-    assert expect_out in body
-    if expect_in:
-        assert expect_in in body
+    assert case.expect_out is not None
+    assert case.expect_out in body
+    if case.expect_in:
+        assert case.expect_in in body
     else:
         assert "withInput" not in body
 

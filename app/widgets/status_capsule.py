@@ -1,13 +1,16 @@
 """Centred status capsule with single-line message and dismiss control."""
 
-from PySide6.QtCore import QByteArray, QPointF, QRectF, Qt, QVariantAnimation, Signal
+from PySide6.QtCore import QByteArray, QEvent, QPointF, QRectF, Qt, QVariantAnimation, Signal
 from PySide6.QtGui import (
     QAccessible,
     QAccessibleAnnouncementEvent,
     QColor,
+    QEnterEvent,
     QMouseEvent,
     QPainter,
+    QPaintEvent,
     QPen,
+    QResizeEvent,
 )
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QWidget
@@ -105,7 +108,7 @@ class _PendingMessageIcon(QWidget):
         self._pulse = float(value)
         self.update()
 
-    def paintEvent(self, _event) -> None:
+    def paintEvent(self, _event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setOpacity(self._pulse)
@@ -161,12 +164,12 @@ class _DismissButton(QWidget):
         self._fill = QColor(hex_color)
         self.update()
 
-    def enterEvent(self, event) -> None:
+    def enterEvent(self, event: QEnterEvent) -> None:
         self._hover = True
         self.update()
         super().enterEvent(event)
 
-    def leaveEvent(self, event) -> None:
+    def leaveEvent(self, event: QEvent) -> None:
         self._hover = False
         self.update()
         super().leaveEvent(event)
@@ -176,7 +179,7 @@ class _DismissButton(QWidget):
             self.clicked.emit()
         super().mouseReleaseEvent(event)
 
-    def paintEvent(self, _event) -> None:
+    def paintEvent(self, _event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         fill = self._fill.lighter(115) if self._hover else self._fill
@@ -235,7 +238,7 @@ class StatusCapsule(QFrame):
         self._label.setText("")
         self.setVisible(False)
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self._position_dismiss()
 

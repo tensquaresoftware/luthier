@@ -18,6 +18,6 @@ def test_confirm_discard_unsaved_delegates_to_confirm_yes_no(monkeypatch):
         (
             "Title",
             "Message",
-            {"yes_label": "Yes", "no_label": "No", "default_yes": False},
+            {"default_yes": False},
         )
     ]

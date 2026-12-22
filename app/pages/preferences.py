@@ -17,6 +17,7 @@ from app.widgets.section import Section
 from app.widgets.validated_field import FieldSpec
 from app.widgets.validated_form import ValidatedForm
 from core import validation
+from core.display import display_str
 from core.preferences import Preferences, validate_profile
 
 
@@ -26,46 +27,41 @@ def _identity_specs(prefs: Preferences) -> list[FieldSpec]:
             "manufacturer",
             "Manufacturer",
             validation.validate_manufacturer_name,
-            default=_pref_text(prefs, "manufacturer"),
+            default=display_str(prefs.get("manufacturer")),
         ),
         FieldSpec(
             "manufacturerCode",
             "Manufacturer code",
             validation.validate_manufacturer_code,
-            default=_pref_text(prefs, "manufacturerCode"),
+            default=display_str(prefs.get("manufacturerCode")),
             generator=validation.generate_manufacturer_code,
         ),
         FieldSpec(
             "pluginCode",
             "Plugin code",
             validation.validate_plugin_code,
-            default=_pref_text(prefs, "pluginCode"),
+            default=display_str(prefs.get("pluginCode")),
             generator=validation.generate_plugin_code,
         ),
         FieldSpec(
             "companyCopyright",
             "Copyright",
             validation.validate_optional,
-            default=_pref_text(prefs, "companyCopyright"),
+            default=display_str(prefs.get("companyCopyright")),
         ),
         FieldSpec(
             "companyWebsite",
             "Website",
             validation.validate_optional,
-            default=_pref_text(prefs, "companyWebsite"),
+            default=display_str(prefs.get("companyWebsite")),
         ),
         FieldSpec(
             "companyEmail",
             "E-mail",
             validation.validate_optional,
-            default=_pref_text(prefs, "companyEmail"),
+            default=display_str(prefs.get("companyEmail")),
         ),
     ]
-
-
-def _pref_text(prefs: Preferences, key: str) -> str:
-    value = prefs.get(key)
-    return "" if value is None else str(value)
 
 
 class PreferencesPage(QWidget):
@@ -101,8 +97,8 @@ class PreferencesPage(QWidget):
         try:
             self._identity.set_values(self._prefs.to_dict())
             self._workspace.load(self._prefs.to_dict())
-            self._plugin_type.set_type(_pref_text(self._prefs, "pluginType"))
-            self._formats.set_formats(_pref_text(self._prefs, "pluginFormats"))
+            self._plugin_type.set_type(display_str(self._prefs.get("pluginType")))
+            self._formats.set_formats(display_str(self._prefs.get("pluginFormats")))
             self._compilation.load(self._prefs.to_dict())
             self._artefacts.load(self._prefs.to_dict())
             self._accent.set_color(self._prefs.accent_color)

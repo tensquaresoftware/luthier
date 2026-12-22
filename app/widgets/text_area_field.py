@@ -25,7 +25,7 @@ class TextAreaField(QWidget):
     def flash_saved(self) -> None:
         self._editor.flash_saved()
 
-    def is_saved_sender(self, sender) -> bool:
+    def is_saved_sender(self, sender: object) -> bool:
         return sender in (self, self._edit, self._editor)
 
     def _build_ui(self, label: str) -> None:

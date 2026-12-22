@@ -6,7 +6,12 @@ from core.paths import (
     host_workspace_field_key,
     normalize_path_dict_values,
 )
-from core.plugin_settings import TYPE_INSTRUMENT, clamp_midi_count, normalize_audio_io_preset
+from core.plugin_settings import (
+    DEFAULT_MIDI_COUNT,
+    TYPE_INSTRUMENT,
+    clamp_midi_count,
+    normalize_audio_io_preset,
+)
 
 
 def _coerce_bool(value, default: bool) -> bool:
@@ -101,8 +106,8 @@ class ProjectSpec:
     editor_wants_keyboard_focus: bool = False
     plugin_description: str = ""
     audio_io_preset: str = "stereo"
-    vst_num_midi_ins: int = 16
-    vst_num_midi_outs: int = 16
+    vst_num_midi_ins: int = DEFAULT_MIDI_COUNT
+    vst_num_midi_outs: int = DEFAULT_MIDI_COUNT
 
     def host_destination_dir(self) -> str:
         key = host_workspace_field_key("destination")
@@ -123,7 +128,7 @@ class ProjectSpec:
         }
         return str(mapping.get(key, "") or "").strip()
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, object]:
         values = {
             "projectName": self.project_name,
             "projectDisplayName": self.project_display_name,
@@ -163,7 +168,7 @@ class ProjectSpec:
         return {key: values[key] for key in _SIDECAR_KEY_ORDER}
 
     @classmethod
-    def from_dict(cls, d):
+    def from_dict(cls, d: dict) -> "ProjectSpec":
         d = normalize_path_dict_values(d)
         return cls(
             project_name=d.get("projectName", ""),
@@ -198,6 +203,6 @@ class ProjectSpec:
             editor_wants_keyboard_focus=_coerce_bool(d.get("editorWantsKeyboardFocus"), False),
             plugin_description=d.get("pluginDescription", ""),
             audio_io_preset=normalize_audio_io_preset(d.get("audioIoPreset", "stereo")),
-            vst_num_midi_ins=clamp_midi_count(d.get("vstNumMidiIns"), 16),
-            vst_num_midi_outs=clamp_midi_count(d.get("vstNumMidiOuts"), 16),
+            vst_num_midi_ins=clamp_midi_count(d.get("vstNumMidiIns"), DEFAULT_MIDI_COUNT),
+            vst_num_midi_outs=clamp_midi_count(d.get("vstNumMidiOuts"), DEFAULT_MIDI_COUNT),
         )

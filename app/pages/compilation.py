@@ -46,7 +46,7 @@ class CompilationSection(QWidget):
         self._defs.set_value(display_str(values.get("preprocessorDefinitions")))
         self._headers.set_value(display_str(values.get("headerSearchPaths")))
 
-    def flash_saved(self, sender) -> None:
+    def flash_saved(self, sender: object) -> None:
         if sender is self and self._last_changed is not None:
             self._last_changed.flash_saved()
             return
@@ -55,7 +55,7 @@ class CompilationSection(QWidget):
                 field.flash_saved()
                 return
 
-    def is_saved_sender(self, sender) -> bool:
+    def is_saved_sender(self, sender: object) -> bool:
         if sender is self:
             return True
         return any(

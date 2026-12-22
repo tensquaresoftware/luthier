@@ -24,30 +24,25 @@ _COPY_FLAGS = [
 ]
 
 
-def _pref_text(prefs: Preferences, key: str) -> str:
-    value = prefs.get(key)
-    return "" if value is None else str(value)
-
-
 def _artefact_specs(prefs: Preferences) -> list[FieldSpec]:
     return [
         FieldSpec(
             "artefactsDirWindows",
             "Windows",
             validation.validate_optional_path,
-            default=_pref_text(prefs, "artefactsDirWindows"),
+            default=display_str(prefs.get("artefactsDirWindows")),
         ),
         FieldSpec(
             "artefactsDirMacos",
             "macOS",
             validation.validate_optional_path,
-            default=_pref_text(prefs, "artefactsDirMacos"),
+            default=display_str(prefs.get("artefactsDirMacos")),
         ),
         FieldSpec(
             "artefactsDirLinux",
             "Linux",
             validation.validate_optional_path,
-            default=_pref_text(prefs, "artefactsDirLinux"),
+            default=display_str(prefs.get("artefactsDirLinux")),
         ),
     ]
 
@@ -91,7 +86,7 @@ class ArtefactsSection(QWidget):
             if key in values:
                 field.set_value(display_str(values[key]))
 
-    def flash_saved(self, sender) -> None:
+    def flash_saved(self, sender: object) -> None:
         for field in self._path_fields.values():
             if field.is_saved_sender(sender):
                 field.flash_saved()
@@ -99,7 +94,7 @@ class ArtefactsSection(QWidget):
         if sender in self._checks.values() and self._checks["copyToArtefactsDir"].isChecked():
             next(iter(self._path_fields.values())).flash_saved()
 
-    def is_saved_sender(self, sender) -> bool:
+    def is_saved_sender(self, sender: object) -> bool:
         if sender in self._checks.values():
             return True
         return any(field.is_saved_sender(sender) for field in self._path_fields.values())

@@ -1,7 +1,7 @@
 """QLineEdit that ellipsizes overflowing text when the field is not focused."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFocusEvent, QPalette, QResizeEvent
+from PySide6.QtGui import QFocusEvent, QPaintEvent, QPalette, QResizeEvent
 from PySide6.QtWidgets import QLineEdit, QStyle, QStyleOptionFrame, QStylePainter
 
 
@@ -40,7 +40,7 @@ class ElidedLineEdit(QLineEdit):
             return False
         return self.fontMetrics().horizontalAdvance(text) > self._contents_rect().width()
 
-    def paintEvent(self, event) -> None:
+    def paintEvent(self, event: QPaintEvent) -> None:
         if not self._should_elide():
             super().paintEvent(event)
             return

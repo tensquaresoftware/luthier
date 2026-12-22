@@ -50,7 +50,7 @@ def _run(cmd: list[str | Path], *, step: str) -> None:
     subprocess.run(cmd, cwd=PROJECT_ROOT, check=True)
 
 
-def main() -> int:
+def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Build the standalone Luthier bundle for the current OS."
     )
@@ -64,17 +64,15 @@ def main() -> int:
         action="store_true",
         help="Skip the headless --check smoke test after the build.",
     )
-    args = parser.parse_args()
+    return parser.parse_args()
 
-    python = _venv_python()
-    print(f"Building Luthier dist on {_platform_label()} ({sys.platform})")
 
-    if not args.skip_icons:
+def _build_bundle(python: Path, *, skip_icons: bool) -> tuple[Path, Path]:
+    if not skip_icons:
         _run(
             [python, "build/generate_icons.py"],
             step="Regenerate app icons",
         )
-
     _run(
         [
             python,
@@ -89,17 +87,20 @@ def main() -> int:
         ],
         step="PyInstaller bundle",
     )
-
     bundle_root, binary = _bundle_paths()
     if not binary.is_file():
         raise SystemExit(f"Build finished but executable not found: {binary}")
+    return bundle_root, binary
 
+
+def main() -> int:
+    args = _parse_args()
+    python = _venv_python()
+    print(f"Building Luthier dist on {_platform_label()} ({sys.platform})")
+    bundle_root, binary = _build_bundle(python, skip_icons=args.skip_icons)
     print(f"\nBuild complete: {bundle_root}")
-
-    if args.skip_check:
-        return 0
-
-    _run([binary, "--check"], step="Headless smoke test")
+    if not args.skip_check:
+        _run([binary, "--check"], step="Headless smoke test")
     return 0
 
 

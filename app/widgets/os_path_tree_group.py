@@ -1,7 +1,7 @@
 """Decorative tree lines linking a section anchor to per-OS path rows."""
 
-from PySide6.QtCore import QEvent, QLineF, Qt
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
+from PySide6.QtCore import QEvent, QLineF, QObject, Qt
+from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen, QResizeEvent
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from app.pages.path_specs import (
@@ -34,14 +34,14 @@ class OsPathTreeGroup(QWidget):
         for child in self._children:
             child.installEventFilter(self)
 
-    def eventFilter(self, watched, event) -> bool:
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if (
             watched is self._anchor or watched in self._children
         ) and event.type() in _REFRESH_EVENTS:
             self.update()
         return super().eventFilter(watched, event)
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self.update()
 

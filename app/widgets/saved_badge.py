@@ -1,6 +1,7 @@
 """Inline 'Saved' capsule badge overlaid inside an input widget."""
 
-from PySide6.QtCore import QPropertyAnimation, Qt, QTimer
+from PySide6.QtCore import QPropertyAnimation, QSize, Qt, QTimer
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect,
     QLabel,
@@ -43,10 +44,10 @@ class BadgedInputHost(QWidget):
     def inner(self) -> QWidget:
         return self._inner
 
-    def sizeHint(self):
+    def sizeHint(self) -> QSize:
         return self._inner.sizeHint()
 
-    def minimumSizeHint(self):
+    def minimumSizeHint(self) -> QSize:
         return self._inner.minimumSizeHint()
 
     def flash_saved(self) -> None:
@@ -58,7 +59,7 @@ class BadgedInputHost(QWidget):
         self._sync_badge_padding()
         QTimer.singleShot(400, self._fade.start)
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self._inner.setGeometry(0, 0, self.width(), self.height())
         self._position_badge()
@@ -121,7 +122,7 @@ class MultilineBadgedEditor(QWidget):
         self._sync_badge_padding()
         QTimer.singleShot(400, self._fade.start)
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self._edit.setGeometry(0, 0, self.width(), self.height())
         self._position_badge()

@@ -1,5 +1,7 @@
 """Label + drop-down field, aligned with the ValidatedField row layout."""
 
+from typing import cast
+
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListView, QWidget
 
@@ -18,7 +20,12 @@ class ComboField(QWidget):
 
     valueChanged = Signal()
 
-    def __init__(self, label: str, choices, default: str):
+    def __init__(
+        self,
+        label: str,
+        choices: list[str] | list[tuple[str, str]],
+        default: str,
+    ) -> None:
         super().__init__()
         combo = QComboBox()
         combo.setView(_make_combo_view())
@@ -44,15 +51,15 @@ class ComboField(QWidget):
         if index >= 0:
             self._combo.setCurrentIndex(index)
 
-    def set_choices(self, choices, default: str) -> None:
+    def set_choices(self, choices: list[str] | list[tuple[str, str]], default: str) -> None:
         self._combo.blockSignals(True)
         self._combo.clear()
         if choices:
             if isinstance(choices[0], tuple):
-                for display, stored in choices:
+                for display, stored in cast(list[tuple[str, str]], choices):
                     self._combo.addItem(display, stored)
             else:
-                self._combo.addItems(choices)
+                self._combo.addItems(cast(list[str], choices))
         else:
             self._combo.addItem(default, default)
         self.set_value(default)
@@ -61,7 +68,7 @@ class ComboField(QWidget):
     def flash_saved(self) -> None:
         self._combo_host.flash_saved()
 
-    def is_saved_sender(self, sender) -> bool:
+    def is_saved_sender(self, sender: object) -> bool:
         return sender in (self, self._combo)
 
     def _on_index_changed(self, _index: int) -> None:

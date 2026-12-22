@@ -41,7 +41,7 @@ WORKSPACE_JUCE_KEYS = (
 WORKSPACE_KEYS = WORKSPACE_DESTINATION_KEYS + WORKSPACE_JUCE_KEYS
 
 
-def is_path_validator(validator) -> bool:
+def is_path_validator(validator: object) -> bool:
     return validator in _PATH_VALIDATORS
 
 

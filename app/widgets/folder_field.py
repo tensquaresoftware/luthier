@@ -50,7 +50,7 @@ class FolderField(QWidget):
     def flash_saved(self) -> None:
         self._edit_host.flash_saved()
 
-    def is_saved_sender(self, sender) -> bool:
+    def is_saved_sender(self, sender: object) -> bool:
         return sender in (self, self._edit, self._choose)
 
     def _build_ui(self) -> None:

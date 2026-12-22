@@ -16,6 +16,9 @@ PLUGIN_TYPES = [
 ]
 
 AUDIO_IO_PRESETS = ("stereo", "mono", "synth-no-input", "midi-effect")
+MIN_MIDI_COUNT = 1
+MAX_MIDI_COUNT = 16
+DEFAULT_MIDI_COUNT = 16
 
 _AUDIO_IO_LEGACY = {
     "synth_no_input": "synth-no-input",
@@ -116,14 +119,20 @@ def characteristics_conflict(is_synth: bool, is_midi_effect: bool) -> tuple[bool
     return True, ""
 
 
-def clamp_midi_count(value, default: int = 16) -> int:
+def clamp_midi_count(value: object, default: int = DEFAULT_MIDI_COUNT) -> int:
     try:
-        number = int(value)
+        number = _midi_count_as_int(value)
     except (TypeError, ValueError):
         return default
-    if number < 1 or number > 16:
+    if number < MIN_MIDI_COUNT or number > MAX_MIDI_COUNT:
         return default
     return number
+
+
+def _midi_count_as_int(value: object) -> int:
+    if isinstance(value, (str, bytes, bytearray, int, float)):
+        return int(value)
+    raise TypeError
 
 
 def _bool_to_cmake(value: bool) -> str:

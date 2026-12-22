@@ -119,6 +119,49 @@ BOOTSTRAP_WARNING_MESSAGE = (
 _LEGACY_WORKSPACE_KEYS = frozenset({"destination", "destinationDir", "juceDir"})
 
 
+def _parse_preferences_file(path: Path) -> dict | None:
+    """Return the JSON object from path, or None when the file is corrupt."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    return raw
+
+
+def _prepare_loaded_raw(raw: dict) -> dict:
+    """Drop null strings and legacy workspace keys from a loaded payload."""
+    prepared = _normalize_null_strings(raw)
+    for key in _LEGACY_WORKSPACE_KEYS:
+        prepared.pop(key, None)
+    return prepared
+
+
+def _fill_empty_host_destination(data: dict) -> None:
+    host_dest = host_workspace_field_key("destination")
+    if not str(data.get(host_dest, "") or "").strip():
+        data[host_dest] = factory_defaults()[host_dest]
+
+
+def _profile_after_failed_validation(profile: dict) -> dict:
+    """Keep loaded profile keys on top of factory defaults after a failed validate."""
+    data = factory_defaults()
+    for key in _PROFILE_KEYS:
+        if key in profile:
+            data[key] = profile[key]
+    _fill_empty_host_destination(data)
+    return data
+
+
+def _loaded_accent_warning(raw_accent: object) -> str | None:
+    if raw_accent is None or not str(raw_accent).strip():
+        return None
+    if validate_accent_color(raw_accent)[0]:
+        return None
+    return ACCENT_COLOR_CORRECTED_MESSAGE
+
+
 def factory_defaults(desktop: str | None = None) -> dict:
     """Return a fresh profile dict with factory values (Desktop on host OS)."""
     data = dict(_DEFAULTS)
@@ -284,41 +327,25 @@ class Preferences:
         self._load_warning = None
         if not self._path.exists():
             return
-        try:
-            raw = json.loads(self._path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
+        raw = _parse_preferences_file(self._path)
+        if raw is None:
             self._reset_corrupt_file()
             return
-        if not isinstance(raw, dict):
-            self._reset_corrupt_file()
-            return
-        raw = _normalize_null_strings(raw)
-        for key in _LEGACY_WORKSPACE_KEYS:
-            raw.pop(key, None)
+        raw = _prepare_loaded_raw(raw)
         raw_accent = raw.get("accentColor")
-        accent = normalize_accent_color(raw_accent)
         profile = _complete_profile(raw)
-        self._data.update({key: profile[key] for key in _PROFILE_KEYS})
-        host_dest = host_workspace_field_key("destination")
-        if not str(self._data.get(host_dest, "") or "").strip():
-            self._data[host_dest] = factory_defaults()[host_dest]
+        self._apply_loaded_profile(profile)
         ok, _message = validate_profile(self.to_dict())
         if not ok:
-            self._data = factory_defaults()
-            for key in _PROFILE_KEYS:
-                if key in profile:
-                    self._data[key] = profile[key]
-            if not str(self._data.get(host_dest, "") or "").strip():
-                self._data[host_dest] = factory_defaults()[host_dest]
-        self._data["accentColor"] = accent
-        if (
-            raw_accent is not None
-            and str(raw_accent).strip()
-            and not validate_accent_color(raw_accent)[0]
-        ):
-            self._accent_color_warning = ACCENT_COLOR_CORRECTED_MESSAGE
+            self._data = _profile_after_failed_validation(profile)
+        self._data["accentColor"] = normalize_accent_color(raw_accent)
+        self._accent_color_warning = _loaded_accent_warning(raw_accent)
         if not ok or accent_color_file_value_differs(raw_accent):
             self.save()
+
+    def _apply_loaded_profile(self, profile: dict) -> None:
+        self._data.update({key: profile[key] for key in _PROFILE_KEYS})
+        _fill_empty_host_destination(self._data)
 
     def save(self) -> None:
         payload = {key: self.get(key) for key in _PROFILE_KEYS}
@@ -332,7 +359,7 @@ class Preferences:
         with contextlib.suppress(OSError):
             self.save()
 
-    def get(self, key: str):
+    def get(self, key: str) -> object:
         return self._data.get(key, _DEFAULTS.get(key))
 
     @property

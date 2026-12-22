@@ -1,11 +1,10 @@
 """Main window: top tab bar, page stack, and dynamic action bar."""
 
 import contextlib
-import sys
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, QEvent, QRect, Qt, QTimer
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QCloseEvent, QMoveEvent, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -36,6 +35,7 @@ from app.widgets.status_capsule import (
     StatusMessageHeading,
     status_capsule_max_width,
 )
+from app.window_geometry import WindowGeometry
 from core import plugin_settings, templates_store
 from core.app_state import AppState
 from core.paths import normalize_portable_path, resolve_dir
@@ -58,7 +58,6 @@ _MIN_WINDOW_WIDTH = 720
 # UltraWide HiDPI 1720x720 logical needs room for the macOS menu bar
 # and title bar so the client area and action bar stay on screen.
 _MIN_WINDOW_HEIGHT = 720 - 30 - 32
-_IS_LINUX = sys.platform == "linux"
 
 
 def _display_path(path: Path | str) -> str:
@@ -98,12 +97,9 @@ class MainWindow(QMainWindow):
         self._folder_start = lambda value: self._app_state.dialog_start_dir(value)
         self._generator = ProjectGenerator(overrides=templates_store.overrides_dir())
         self._defaults = self._prefs.seed_dict()
-        self._geom_timer = QTimer(self)
-        self._geom_timer.setSingleShot(True)
-        self._geom_timer.timeout.connect(self._persist_geometry_to_disk)
+        self._geometry = WindowGeometry(self, self._app_state)
         self._status_text = ""
         self._status_ok = True
-        self._restore_geometry_on_show = True
         self._build_ui()
         icon = app_icon()
         if not icon.isNull():
@@ -262,151 +258,26 @@ class MainWindow(QMainWindow):
         ready = self._generator.error is None and self._project_page.is_valid()
         self._generate_btn.setEnabled(ready)
 
-    def _schedule_geometry_save(self) -> None:
-        self._geom_timer.start(300)
-
-    def _persist_window_geometry(self) -> None:
-        if self.isMinimized():
-            return
-        self._app_state.set_window_maximized(self.isMaximized())
-        if self.isMaximized() or self.isFullScreen():
-            return
-        geo = self.frameGeometry() if _IS_LINUX else self.geometry()
-        self._app_state.set_window_rect(geo.x(), geo.y(), geo.width(), geo.height())
-        if not _IS_LINUX:
-            encoded = bytes(QByteArray(self.saveGeometry()).toBase64().data()).decode("ascii")
-            self._app_state.set_window_geometry_b64(encoded)
-
-    def _persist_geometry_to_disk(self) -> None:
-        self._persist_window_geometry()
-        with contextlib.suppress(OSError):
-            self._app_state.save()
-
-    def _restore_window_geometry(self) -> None:
-        if self._app_state.window_maximized():
-            self.showMaximized()
-            return
-        if _IS_LINUX:
-            self._restore_linux_window_rect()
-            return
-        encoded = self._app_state.window_geometry_b64()
-        if (
-            encoded
-            and self.restoreGeometry(QByteArray.fromBase64(encoded.encode("ascii")))
-            and self._current_geometry_is_usable()
-        ):
-            return
-        rect = self._app_state.window_rect()
-        if rect and self._rect_is_usable(rect):
-            self.setGeometry(rect["x"], rect["y"], rect["width"], rect["height"])
-            return
-        self._default_window_geometry()
-
-    def _restore_linux_window_rect(self) -> None:
-        rect = self._app_state.window_rect()
-        if not rect or not self._rect_is_usable(rect):
-            self._default_window_geometry()
-            return
-        clamped = self._clamp_rect_to_screen(rect)
-        QTimer.singleShot(
-            0,
-            lambda: self.setGeometry(
-                clamped["x"],
-                clamped["y"],
-                clamped["width"],
-                clamped["height"],
-            ),
-        )
-
-    def _default_window_geometry(self) -> None:
-        self.resize(self.minimumWidth(), self.minimumHeight())
-        self._center_on_screen()
-
-    def _clamp_rect_to_screen(self, rect: dict) -> dict:
-        target = QRect(rect["x"], rect["y"], rect["width"], rect["height"])
-        for screen in QGuiApplication.screens():
-            available = screen.availableGeometry()
-            if not available.intersects(target):
-                continue
-            clamped = available.intersected(target)
-            if clamped.width() >= self.minimumWidth() and clamped.height() >= self.minimumHeight():
-                return {
-                    "x": clamped.x(),
-                    "y": clamped.y(),
-                    "width": clamped.width(),
-                    "height": clamped.height(),
-                }
-        screen = QGuiApplication.primaryScreen()
-        if screen is None:
-            return rect
-        available = screen.availableGeometry()
-        width = min(rect["width"], available.width())
-        height = min(rect["height"], available.height())
-        width = max(width, self.minimumWidth())
-        height = max(height, self.minimumHeight())
-        x = max(
-            available.x(),
-            min(rect["x"], available.right() - width + 1),
-        )
-        y = max(
-            available.y(),
-            min(rect["y"], available.bottom() - height + 1),
-        )
-        return {"x": x, "y": y, "width": width, "height": height}
-
-    def _current_geometry_is_usable(self) -> bool:
-        geo = self.geometry()
-        return self._rect_is_usable(
-            {
-                "x": geo.x(),
-                "y": geo.y(),
-                "width": geo.width(),
-                "height": geo.height(),
-            }
-        )
-
-    def _rect_is_usable(self, rect: dict) -> bool:
-        if rect["width"] < self.minimumWidth() or rect["height"] < self.minimumHeight():
-            return False
-        target = QRect(rect["x"], rect["y"], rect["width"], rect["height"])
-        for screen in QGuiApplication.screens():
-            if screen.availableGeometry().intersects(target):
-                return True
-        return False
-
-    def _center_on_screen(self) -> None:
-        screen = QGuiApplication.primaryScreen()
-        if screen is None:
-            return
-        frame = self.frameGeometry()
-        frame.moveCenter(screen.availableGeometry().center())
-        self.move(frame.topLeft())
-
-    def showEvent(self, event) -> None:
+    def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
-        if self._restore_geometry_on_show:
-            self._restore_geometry_on_show = False
-            self._restore_window_geometry()
+        self._geometry.restore_on_first_show()
 
-    def changeEvent(self, event) -> None:
+    def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
         if event.type() == QEvent.Type.WindowStateChange:
-            self._schedule_geometry_save()
+            self._geometry.schedule_save()
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self._refresh_status_display()
-        self._schedule_geometry_save()
+        self._geometry.schedule_save()
 
-    def moveEvent(self, event) -> None:
+    def moveEvent(self, event: QMoveEvent) -> None:
         super().moveEvent(event)
-        self._schedule_geometry_save()
+        self._geometry.schedule_save()
 
-    def closeEvent(self, event) -> None:
-        self._geom_timer.stop()
-        self._persist_window_geometry()
-        with contextlib.suppress(OSError):
-            self._app_state.save()
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self._geometry.stop_and_persist()
         super().closeEvent(event)
 
     def _remember_prefs_profile_dir(self, path: str) -> None:

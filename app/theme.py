@@ -104,16 +104,8 @@ class Palette:
         return _darken(_current_accent, 0.28)
 
 
-def build_stylesheet() -> str:
+def _base_stylesheet() -> str:
     p = Palette
-    accent = p.ACCENT()
-    primary = p.PRIMARY()
-    primary_hover = p.PRIMARY_HOVER()
-    accent_muted = _blend(accent, p.TEXT_DIM, 0.55)
-    check = _icon_url("check.svg", _CHECK_SVG, accent)
-    check_disabled = _icon_url("check-disabled.svg", _CHECK_SVG, accent_muted)
-    caret = _icon_url("caret.svg", _CARET_SVG, p.TEXT_DIM)
-    caret_muted = _icon_url("caret-muted.svg", _CARET_SVG, p.TEXT_MUTED)
     return f"""
     QWidget {{
         color: {p.TEXT};
@@ -122,7 +114,13 @@ def build_stylesheet() -> str:
     QMainWindow, QDialog {{ background: {p.BG_MAIN}; }}
     QScrollArea {{ background: transparent; border: none; }}
     QScrollArea > QWidget > QWidget {{ background: transparent; }}
+"""
 
+
+def _text_input_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    return f"""
     QLineEdit, QPlainTextEdit {{
         background: {p.BG_INPUT};
         border: 1px solid {p.BORDER};
@@ -138,7 +136,15 @@ def build_stylesheet() -> str:
         color: {p.TEXT_DIM};
         border: 1px solid {p.BG_DISABLED};
     }}
+"""
 
+
+def _combo_field_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    caret = _icon_url("caret.svg", _CARET_SVG, p.TEXT_DIM)
+    caret_muted = _icon_url("caret-muted.svg", _CARET_SVG, p.TEXT_MUTED)
+    return f"""
     QComboBox {{
         background: {p.BG_INPUT};
         border: 1px solid {p.BORDER};
@@ -159,7 +165,13 @@ def build_stylesheet() -> str:
     }}
     QComboBox::down-arrow {{ image: url("{caret}"); width: 12px; height: 12px; }}
     QComboBox::down-arrow:disabled {{ image: url("{caret_muted}"); width: 12px; height: 12px; }}
-    QComboBox QAbstractItemView {{
+"""
+
+
+def _combo_popup_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    return f"""    QComboBox QAbstractItemView {{
         background: {p.BG_INPUT};
         color: {p.TEXT};
         border: 1px solid {p.BORDER};
@@ -186,7 +198,16 @@ def build_stylesheet() -> str:
         background: {accent};
         color: white;
     }}
+"""
 
+
+def _checkable_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    accent_muted = _blend(accent, p.TEXT_DIM, 0.55)
+    check = _icon_url("check.svg", _CHECK_SVG, accent)
+    check_disabled = _icon_url("check-disabled.svg", _CHECK_SVG, accent_muted)
+    return f"""
     QCheckBox, QRadioButton {{ spacing: 8px; padding: 4px 2px; }}
     QCheckBox:disabled, QRadioButton:disabled {{ color: {p.TEXT_MUTED}; }}
     QCheckBox::indicator, QRadioButton::indicator {{
@@ -213,7 +234,13 @@ def build_stylesheet() -> str:
     QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{
         border: 1px solid {p.BG_DISABLED};
     }}
+"""
 
+
+def _tab_bar_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    return f"""
     #TabBarContainer {{
         background: {p.BG_SIDEBAR};
         border-bottom: 1px solid {p.BORDER};
@@ -245,7 +272,12 @@ def build_stylesheet() -> str:
         border: none;
         margin: 0;
     }}
+"""
 
+
+def _scrollbar_stylesheet() -> str:
+    p = Palette
+    return f"""
     QScrollBar:vertical {{
         background: transparent;
         width: 6px;
@@ -262,7 +294,13 @@ def build_stylesheet() -> str:
     }}
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
     QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: none; }}
+"""
 
+
+def _push_button_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    return f"""
     QPushButton {{
         background: {p.BG_INPUT};
         color: {p.TEXT};
@@ -272,7 +310,13 @@ def build_stylesheet() -> str:
     }}
     QPushButton:hover {{ background: {p.BG_INPUT}; border: 1px solid {accent}; }}
     QPushButton:disabled {{ color: {p.TEXT_DIM}; }}
+"""
 
+
+def _chrome_stylesheet() -> str:
+    p = Palette
+    primary = p.PRIMARY()
+    return f"""
     #BottomBar {{ background: {p.BG_BAR}; border-top: 1px solid {p.BORDER}; }}
     #PluginTypeHintPanel {{
         background: {p.BG_BAR};
@@ -317,7 +361,14 @@ def build_stylesheet() -> str:
         margin: 0;
     }}
     #AboutCard {{ background: {p.BG_BAR}; border: 1px solid {p.BORDER}; border-radius: 10px; }}
-    #GenerateButton {{
+"""
+
+
+def _primary_button_stylesheet() -> str:
+    p = Palette
+    primary = p.PRIMARY()
+    primary_hover = p.PRIMARY_HOVER()
+    return f"""    #GenerateButton {{
         background: {primary};
         color: white;
         border: none;
@@ -337,7 +388,13 @@ def build_stylesheet() -> str:
         font-weight: bold;
     }}
     #SaveButton:hover, #ActionButton:hover {{ background: {primary_hover}; }}
+"""
 
+
+def _section_about_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    return f"""
     #SectionTitle {{
         font-size: 18px;
         font-weight: bold;
@@ -356,7 +413,13 @@ def build_stylesheet() -> str:
     #AboutFieldHint {{ color: {p.TEXT_DIM}; font-size: 11px; font-style: italic; }}
     #AboutHintLink {{ color: {p.TEXT_DIM}; font-size: 11px; font-style: italic; }}
     #AboutHintLink:hover {{ color: {accent}; }}
-    #FieldLabel {{ color: {p.TEXT_DIM}; }}
+"""
+
+
+def _field_stylesheet() -> str:
+    p = Palette
+    accent = p.ACCENT()
+    return f"""    #FieldLabel {{ color: {p.TEXT_DIM}; }}
     #FieldHint {{ color: {p.TEXT_DIM}; font-size: 11px; }}
     #FieldMark[state="ok"] {{ color: {accent}; }}
     #FieldMark[state="err"] {{ color: {p.ERR}; }}
@@ -371,7 +434,12 @@ def build_stylesheet() -> str:
         max-height: 20px;
         border-radius: 10px;
     }}
-    #AccentColorTitle {{
+"""
+
+
+def _accent_picker_stylesheet() -> str:
+    p = Palette
+    return f"""    #AccentColorTitle {{
         font-size: 13px;
         font-weight: bold;
         color: {p.TEXT};
@@ -392,3 +460,21 @@ def build_stylesheet() -> str:
         margin: 0;
     }}
     """
+
+
+def build_stylesheet() -> str:
+    return (
+        _base_stylesheet()
+        + _text_input_stylesheet()
+        + _combo_field_stylesheet()
+        + _combo_popup_stylesheet()
+        + _checkable_stylesheet()
+        + _tab_bar_stylesheet()
+        + _scrollbar_stylesheet()
+        + _push_button_stylesheet()
+        + _chrome_stylesheet()
+        + _primary_button_stylesheet()
+        + _section_about_stylesheet()
+        + _field_stylesheet()
+        + _accent_picker_stylesheet()
+    )

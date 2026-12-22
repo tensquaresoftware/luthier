@@ -57,13 +57,13 @@ class WorkspaceSection(QWidget):
         host_dest = host_workspace_field_key("destination")
         self._path_fields[host_dest].set_value(value)
 
-    def flash_saved(self, sender) -> None:
+    def flash_saved(self, sender: object) -> None:
         for field in self._path_fields.values():
             if field.is_saved_sender(sender):
                 field.flash_saved()
                 return
 
-    def is_saved_sender(self, sender) -> bool:
+    def is_saved_sender(self, sender: object) -> bool:
         return any(field.is_saved_sender(sender) for field in self._path_fields.values())
 
     def _build_ui(self, folder_start_resolver: Callable[[str], str] | None) -> None:

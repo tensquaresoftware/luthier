@@ -45,7 +45,9 @@ def build_context(spec: ProjectSpec) -> dict:
     context.update(_copy_config(d))
     context.update(_artefact_entries(d))
     context.update(_juce_workspace_paths(d))
-    context["bundleId"] = plugin_settings.bundle_id(d["manufacturerName"], d["projectName"])
+    context["bundleId"] = plugin_settings.bundle_id(
+        str(d["manufacturerName"]), str(d["projectName"])
+    )
     context.update(_extra_fields(d))
     return context
 

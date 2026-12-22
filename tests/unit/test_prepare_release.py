@@ -13,16 +13,21 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PREPARE_RELEASE = PROJECT_ROOT / "publish" / "prepare-release.py"
+RELEASE_ARCHIVES = PROJECT_ROOT / "publish" / "release_archives.py"
 RELEASE_WORKFLOW = PROJECT_ROOT / ".github" / "workflows" / "release.yml"
 
 
-def _load_prepare_release():
-    spec = importlib.util.spec_from_file_location("prepare_release", PREPARE_RELEASE)
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    sys.modules["prepare_release"] = module
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def _load_prepare_release():
+    return _load_module("prepare_release", PREPARE_RELEASE)
 
 
 @pytest.fixture(scope="module")
@@ -231,14 +236,15 @@ def test_macos_archive_readme_documents_quarantine_workaround():
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS zip -y symlink preservation")
-def test_zip_macos_app_preserves_symlinks(prepare_release, tmp_path):
+def test_zip_macos_app_preserves_symlinks(tmp_path):
+    release_archives = _load_module("release_archives", RELEASE_ARCHIVES)
     bundle = tmp_path / "Luthier.app"
     bundle.mkdir()
     (bundle / "real.txt").write_text("payload", encoding="utf-8")
     (bundle / "link.txt").symlink_to("real.txt")
 
     archive = tmp_path / "Luthier-test-macos.zip"
-    prepare_release._zip_macos_app_bundle(archive, "readme", bundle)
+    release_archives._zip_macos_app_bundle(archive, "readme", bundle)
 
     extract = tmp_path / "extract"
     extract.mkdir()

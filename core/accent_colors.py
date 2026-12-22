@@ -50,7 +50,7 @@ _INVALID_ACCENT_MESSAGE = "accentColor must be one of the twelve preset accent c
 ACCENT_COLOR_CORRECTED_MESSAGE = "Invalid accentColor in preferences.json — Magenta applied."
 
 
-def validate_accent_color(value) -> tuple[bool, str]:
+def validate_accent_color(value: object) -> tuple[bool, str]:
     """Return (ok, error). Missing or empty values are allowed."""
     if value is None:
         return True, ""
@@ -62,7 +62,7 @@ def validate_accent_color(value) -> tuple[bool, str]:
     return False, _INVALID_ACCENT_MESSAGE
 
 
-def accent_color_file_value_differs(stored) -> bool:
+def accent_color_file_value_differs(stored: object) -> bool:
     """Return True when persisted text should be rewritten on load."""
     if stored is None:
         return False
