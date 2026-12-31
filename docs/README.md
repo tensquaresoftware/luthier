@@ -4,12 +4,13 @@ Index of published documentation for the [Luthier](https://github.com/tensquares
 
 ## User documentation
 
-End-user manuals (English and French).
+End-user manuals (English and French). Markdown editions remain the linked manuals until the Typst PDFs replace them. Compile notes: [user/README.md](user/README.md).
 
 | Document | Language | Description |
 |----------|----------|-------------|
 | [user-manual.md](user/user-manual.md) | English | Full user manual — context, UI, workflows, troubleshooting |
 | [manuel-utilisateur.md](user/manuel-utilisateur.md) | French | Manuel utilisateur complet |
+| [user/README.md](user/README.md) | — | Typst layout, fonts, screenshots, and PDF compile commands |
 
 ## Developer documentation
 

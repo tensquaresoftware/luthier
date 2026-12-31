@@ -6,6 +6,11 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Add Typst sources and compile scripts for the English and French user-manual PDFs, with UI screenshots. Markdown manuals remain until the PDFs replace them.
+- Drop the dedication from both Typst manuals, tighten repeated passages, and rebalance table column widths.
+- Clarify product-type and §6 table headers, raise first-project steps to H2, replace Cursor mentions with Grok Build, and split the quick-reference table evenly.
+- Narrow the product-type Type column and give Description and Typical formats equal width; set path-normalization and common-error tables to equal columns.
+- Redistribute the OFL manual fonts (Lato, PT Sans, PT Sans Narrow, Source Code Pro, Orbitron) under `docs/user/Fonts/`.
 - Require each chantier to land on a dedicated branch; keep `main` for green PR merges.
 - Align contributor docs and the agent project context with the current tree (`templates/`, `docs/qa/`, pytest-only suite).
 - Keep `MainWindow` as the shell: generate / create-new and preferences import-export now live in dedicated action modules.
