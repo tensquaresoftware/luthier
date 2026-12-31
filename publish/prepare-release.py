@@ -50,11 +50,12 @@ def create_docs_archive(paths: ReleasePaths, *, force: bool) -> None:
         print(f"Docs archive already exists: {archive.name} (use --force to overwrite)")
         return
 
+    pdf_dir = PROJECT_ROOT / "docs" / "user" / "PDF"
     manuals = (
-        ("user-manual.md", PROJECT_ROOT / "docs" / "user" / "user-manual.md"),
+        ("Luthier-User-Manual.pdf", pdf_dir / "Luthier-User-Manual.pdf"),
         (
-            "manuel-utilisateur.md",
-            PROJECT_ROOT / "docs" / "user" / "manuel-utilisateur.md",
+            "Luthier-Manuel-Utilisateur.pdf",
+            pdf_dir / "Luthier-Manuel-Utilisateur.pdf",
         ),
     )
     for _, path in manuals:
