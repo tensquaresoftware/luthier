@@ -182,6 +182,7 @@ The `_bmad-output/` folder is the BMad planning and implementation artifact stor
 - [docs/README.md](docs/README.md) — documentation index
 - [docs/user/user-manual.md](docs/user/user-manual.md) — end-user manual (English)
 - [docs/user/manuel-utilisateur.md](docs/user/manuel-utilisateur.md) — manuel utilisateur (français)
+- [docs/user/README.md](docs/user/README.md) — Typst user-manual sources and PDF compile commands
 - [README.md](README.md) — project overview and quick start
 
 ## Versioning and backward compatibility

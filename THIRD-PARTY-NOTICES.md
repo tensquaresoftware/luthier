@@ -22,4 +22,15 @@ The Luthier logo (`resources/luthier-logo.png`) uses typography derived from two
 - **Orbitron** — © The Orbitron Project Authors (the "LUTHIER" wordmark)
 - **Montserrat** — © The Montserrat Project Authors (the "JUCE PROJECT GENERATOR" subtitle)
 
-Only the resulting glyph shapes are embedded in the raster artwork; the font files themselves are not redistributed. SIL OFL: https://openfontlicense.org
+Only the resulting glyph shapes are embedded in the raster artwork; the font files themselves are not redistributed in the application. SIL OFL: https://openfontlicense.org
+
+## User-manual fonts
+
+The Typst user manuals (`docs/user/`) compile with font files redistributed under `docs/user/Fonts/`, all under the SIL Open Font License 1.1:
+
+- **Lato** — © tyPoland Lukasz Dziedzic, with Reserved Font Name "Lato"
+- **PT Sans / PT Sans Narrow** — © 2010, ParaType Ltd., with Reserved Font Names "PT Sans" and "ParaType"
+- **Source Code Pro** — © 2010–2019 Adobe, with Reserved Font Name "Source"
+- **Orbitron** — © The Orbitron Project Authors, with Reserved Font Name "Orbitron"
+
+The OFL text and copyright notices ship as `docs/user/Fonts/OFL.txt`. SIL OFL: https://openfontlicense.org
