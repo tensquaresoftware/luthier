@@ -11,10 +11,8 @@
 | `Source/en.typ` | English body (structure synced with `fr.typ`) |
 | `Fonts/` | Font files (Lato, PT Sans, PT Sans Narrow, Source Code Pro, Orbitron) |
 | `Screenshots/` | Manual screenshots |
-| `PDF/` | Compiled manuals |
+| `PDF/` | Compiled manuals (tracked; these are the published editions) |
 | `compile-fr.sh` / `compile-en.sh` | Typst → PDF (version from `app/version.py`) |
-
-The Markdown editions (`user-manual.md`, `manuel-utilisateur.md`) remain the published manuals until the reviewed PDFs replace them.
 
 ## Compile
 

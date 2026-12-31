@@ -581,7 +581,7 @@ For each significant **❌ KO**, add a row. Reference the step **ID** (e.g. `A-7
 
 ## References
 
-- [User manual (EN)](../user/user-manual.md)
+- [User manual (EN)](../user/PDF/Luthier-User-Manual.pdf)
 - [Windows smoke test add-on](./smoke-test-windows-addon.md) — optional Windows supplement for Phase B build/regen + D2
 - [CONTRIBUTING.md](../../CONTRIBUTING.md) — bundle build, CI
 - Generated project README (`SmokeTest/README.md`) — Cursor presets, debugging

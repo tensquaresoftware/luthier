@@ -69,8 +69,8 @@ DOCUMENTATION
 -------------
 Full user manuals (also available as Luthier-{{VERSION}}-docs.zip on the release page):
 
-  English : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/user-manual.md
-  French  : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/manuel-utilisateur.md
+  English : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/PDF/Luthier-User-Manual.pdf
+  French  : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/PDF/Luthier-Manuel-Utilisateur.pdf
 
 Release page : https://github.com/tensquaresoftware/luthier/releases/tag/{{VERSION}}
 
@@ -166,8 +166,8 @@ DOCUMENTATION
 -------------
 Manuels complets (également dans Luthier-{{VERSION}}-docs.zip sur la page de release) :
 
-  Anglais : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/user-manual.md
-  Français : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/manuel-utilisateur.md
+  Anglais : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/PDF/Luthier-User-Manual.pdf
+  Français : https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/PDF/Luthier-Manuel-Utilisateur.pdf
 
 Page de release : https://github.com/tensquaresoftware/luthier/releases/tag/{{VERSION}}
 

@@ -15,8 +15,8 @@ Verify downloads with `SHA256SUMS.txt` included in this release.
 
 ### Documentation (online)
 
-- [User Manual (EN)](https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/user-manual.md)
-- [Manuel utilisateur (FR)](https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/manuel-utilisateur.md)
+- [User Manual (EN)](https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/PDF/Luthier-User-Manual.pdf)
+- [Manuel utilisateur (FR)](https://github.com/tensquaresoftware/luthier/blob/{{VERSION}}/docs/user/PDF/Luthier-Manuel-Utilisateur.pdf)
 
 ### Requirements
 

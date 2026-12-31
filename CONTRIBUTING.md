@@ -2,7 +2,7 @@
 
 Thank you for contributing to Luthier — a **one-shot JUCE/CMake starter project generator** (generate once, then develop in your IDE — no Open/reload workflow). This guide walks you through environment setup, running the test suite, launching the app, and building a standalone bundle.
 
-For architecture and module contracts, see [docs/dev/architecture.md](docs/dev/architecture.md). For end-user documentation (including JUCE/CMake context and Luthier usage), see [docs/user/user-manual.md](docs/user/user-manual.md) (English) or [docs/user/manuel-utilisateur.md](docs/user/manuel-utilisateur.md) (French).
+For architecture and module contracts, see [docs/dev/architecture.md](docs/dev/architecture.md). For end-user documentation (including JUCE/CMake context and Luthier usage), see [docs/user/PDF/Luthier-User-Manual.pdf](docs/user/PDF/Luthier-User-Manual.pdf) (English) or [docs/user/PDF/Luthier-Manuel-Utilisateur.pdf](docs/user/PDF/Luthier-Manuel-Utilisateur.pdf) (French).
 
 ## Contributing Code
 
@@ -180,8 +180,8 @@ The `_bmad-output/` folder is the BMad planning and implementation artifact stor
 
 - [docs/dev/architecture.md](docs/dev/architecture.md) — three-layer design, module contracts, two-pass rendering
 - [docs/README.md](docs/README.md) — documentation index
-- [docs/user/user-manual.md](docs/user/user-manual.md) — end-user manual (English)
-- [docs/user/manuel-utilisateur.md](docs/user/manuel-utilisateur.md) — manuel utilisateur (français)
+- [docs/user/PDF/Luthier-User-Manual.pdf](docs/user/PDF/Luthier-User-Manual.pdf) — end-user manual (English)
+- [docs/user/PDF/Luthier-Manuel-Utilisateur.pdf](docs/user/PDF/Luthier-Manuel-Utilisateur.pdf) — manuel utilisateur (français)
 - [docs/user/README.md](docs/user/README.md) — Typst user-manual sources and PDF compile commands
 - [README.md](README.md) — project overview and quick start
 
