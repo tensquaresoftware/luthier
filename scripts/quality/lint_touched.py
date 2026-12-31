@@ -72,11 +72,14 @@ def load_config(root: Path) -> dict:
     return cfg
 
 
+def git_text(root: Path, command: list[str]) -> str:
+    raw = subprocess.check_output(command, cwd=root, stderr=subprocess.DEVNULL)
+    return raw.decode("utf-8", errors="replace")
+
+
 def git_lines(root: Path, command: list[str]) -> list[str]:
     try:
-        out = subprocess.check_output(
-            command, cwd=root, text=True, stderr=subprocess.DEVNULL
-        ).strip()
+        out = git_text(root, command).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         return []
     return [line for line in out.splitlines() if line]
@@ -177,25 +180,14 @@ def parse_diff_line_ranges(root: Path, cfg: dict, base: str, head: str) -> dict[
     if head == "HEAD":
         for cmd in (["git", "diff", "-U0", "HEAD"], ["git", "diff", "-U0", "--cached"]):
             try:
-                blobs.append(
-                    subprocess.check_output(
-                        cmd, cwd=root, text=True, stderr=subprocess.DEVNULL
-                    )
-                )
+                blobs.append(git_text(root, cmd))
             except (subprocess.CalledProcessError, FileNotFoundError):
                 pass
     if git_lines(root, ["git", "rev-parse", "--verify", base]) and git_lines(
         root, ["git", "rev-parse", "--verify", head]
     ):
         try:
-            blobs.append(
-                subprocess.check_output(
-                    ["git", "diff", "-U0", f"{base}...{head}"],
-                    cwd=root,
-                    text=True,
-                    stderr=subprocess.DEVNULL,
-                )
-            )
+            blobs.append(git_text(root, ["git", "diff", "-U0", f"{base}...{head}"]))
         except (subprocess.CalledProcessError, FileNotFoundError):
             pass
     for blob in blobs:
@@ -246,12 +238,7 @@ def base_file_useful_lines(root: Path, rel: str, base: str) -> int | None:
     if not git_lines(root, ["git", "rev-parse", "--verify", base]):
         return None
     try:
-        blob = subprocess.check_output(
-            ["git", "show", f"{base}:{rel}"],
-            cwd=root,
-            text=True,
-            stderr=subprocess.DEVNULL,
-        )
+        blob = git_text(root, ["git", "show", f"{base}:{rel}"])
     except (subprocess.CalledProcessError, FileNotFoundError):
         return None
     return useful_line_count(blob)

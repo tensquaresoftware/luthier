@@ -1,0 +1,4 @@
+# Keep generated manuals and bundled fonts out of text diffs.
+*.pdf binary
+*.ttf binary
+*.png binary
