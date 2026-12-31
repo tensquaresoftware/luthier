@@ -8,6 +8,7 @@ The format is based on Keep a Changelog.
 
 - Add Typst sources and compile scripts for the English and French user-manual PDFs, with UI screenshots.
 - Replace the Markdown user manuals with the reviewed Typst PDFs, and point documentation and release packaging at those PDFs.
+- Treat tracked PDF manuals as binary files so the quality gate can diff them.
 - Drop the dedication from both Typst manuals, tighten repeated passages, and rebalance table column widths.
 - Clarify product-type and §6 table headers, raise first-project steps to H2, replace Cursor mentions with Grok Build, and split the quick-reference table evenly.
 - Narrow the product-type Type column and give Description and Typical formats equal width; set path-normalization and common-error tables to equal columns.
